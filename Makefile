@@ -1,29 +1,16 @@
-# Build the write-up. Requires latexmk and a TeX distribution with acmart.
+OUTDIR = output
 
-MAIN    := main
-OUTDIR  := output
-LATEXMK := latexmk -synctex=1 -pdf -outdir=$(OUTDIR)
-PDF     := $(OUTDIR)/$(MAIN).pdf
-SOURCES := $(wildcard *.tex) $(wildcard bibliography/*.bib)
+.PHONY: main.pdf open minimal clean
 
-.PHONY: all watch view clean distclean
+main.pdf:
+	latexmk -synctex=1 -pdf -interaction=nonstopmode -halt-on-error -outdir=$(OUTDIR) main.tex
 
-all: $(PDF)
+open: main.pdf
+	open -a Skim $(OUTDIR)/main.pdf
 
-$(PDF): $(SOURCES)
-	$(LATEXMK) $(MAIN).tex
+minimal:
+	mkdir -p $(OUTDIR)
+	pdflatex -synctex=1 -output-directory=$(OUTDIR) main.tex
 
-# Rebuild on every save.
-watch:
-	$(LATEXMK) -pvc $(MAIN).tex
-
-view: $(PDF)
-	open $(PDF)
-
-# Remove auxiliary files and keep the pdf.
 clean:
-	$(LATEXMK) -c $(MAIN).tex
-
-# Remove auxiliary files and the pdf.
-distclean:
-	$(LATEXMK) -C $(MAIN).tex
+	$(RM) -r $(OUTDIR)

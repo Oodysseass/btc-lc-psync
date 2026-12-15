@@ -3,11 +3,34 @@
 \input{includes}
 \input{macros}
 
+%% Set \anonymoustrue for a double-blind submission.
+\newif\ifanonymous
+\anonymousfalse
+
+\title{Intergalactic Consensus:\texorpdfstring{\\}{ }Asynchronous Bitcoin Clients}
+\titlerunning{Intergalactic Consensus: Asynchronous Bitcoin Clients}
+\ifanonymous
+  \author{Anonymous Submission}
+  \institute{}
+\else
+  \author{Odysseas Sofikitis\inst{1,2} \and
+          Dionysis Zindros\inst{2}}
+  \authorrunning{O. Sofikitis and D. Zindros}
+  \institute{National Technical University of Athens \and
+             Common Prefix\\
+             \email{\char`\{odysseas,dionyziz\char`\}@commonprefix.com}}
+\fi
+
+\hypersetup{
+  pdftitle={Intergalactic Consensus: Asynchronous Bitcoin Clients},
+  pdfkeywords={bitcoin, proof of work, longest chain, clients, asynchrony}
+}
+\ifanonymous\else
+  \hypersetup{pdfauthor={Odysseas Sofikitis, Dionysis Zindros}}
+\fi
+
 \begin{document}
 
-\title{Intergalactic Consensus:\\Asynchronous Bitcoin Clients}
-\author{Odysseas Sofikitis\inst{1,2} \and Dionysis Zindros\inst{1}}
-\institute{Common Prefix \and National Technical University of Athens}
 \maketitle
 
 \begin{abstract}
@@ -31,6 +54,9 @@ where a synchronous client discards a constant, and it confirms a block
 $\Theta(r)$ rounds after the honest validators do. We prove this tight:
 against a private mining adversary, every safe rule that reads only the round and
 the height discards asymptotically as much, and no constant depth is safe.
+
+\keywords{Bitcoin \and Proof of work \and Longest chain \and Asynchrony \and
+Clients}
 \end{abstract}
 
 \input{01introduction}
@@ -45,6 +71,9 @@ the height discards asymptotically as much, and no constant depth is safe.
 \bibliography{bibliography/ref}
 
 \appendix
+%% Link anchors of the appendices must differ from those of Sections 1 to 3,
+%% or a link to Appendix A lands on Section 1.
+\renewcommand{\theHsection}{\Alph{section}}
 \input{09appendix}
 
 \end{document}

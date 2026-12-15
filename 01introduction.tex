@@ -60,7 +60,7 @@ blocks before its tip (\Cref{fig.tree}). In contrast to the confirmation rule
 under a synchronous network, our client therefore does not prune a constant
 number of blocks, but computes a function $\prn(r,\hgt)$ of the round $r$ and
 the height $\hgt$ of the chain $\ch$ that arrived. The shorter the chain is than
-what expected for the current round, the more blocks the client prunes. If the
+what is expected for the current round, the more blocks the client prunes. If the
 chain is much shorter than expected for the current round, the client discards
 all of it. Otherwise, it keeps $\prune{\ch}{\prn(r,\hgt)}$. A client that stays
 connected to the network and receives honest chains round after round will

@@ -13,6 +13,17 @@
 \newenvironment{proofof}[1]{\par\addvspace{\medskipamount}\noindent\textit{Proof
 of #1.}\enspace\ignorespaces}{\qed\par\addvspace{\medskipamount}}
 
+%%% References to algorithm lines %%%
+%% A label on a line of an algorithmic environment must have the type line.
+%% Recent LaTeX kernels take the type from the counter that was stepped last,
+%% which inside an algorithm float is the algorithm counter, so \Cref printed
+%% "Algorithm 1" for every line. We name the line counter when the
+%% environment starts.
+\makeatletter
+\g@addto@macro\ALG@beginalgorithmic{\def\@currentcounter{ALG@line}}
+\makeatother
+\crefalias{ALG@line}{line}
+
 %%% Function names and variables %%%
 \newcommand{\fn}[1]{\ensuremath{\mathtt{#1}}}
 \newcommand{\var}[1]{\ensuremath{\mathsf{#1}}}
