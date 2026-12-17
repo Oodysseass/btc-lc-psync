@@ -1,0 +1,12 @@
+\begin{lemma}[Private mining]\label{lem.attack}
+    Let $r_0,s\ge\lambda$ be integers and $r=r_0+s$, and let $\ch_0$ and $\ch$
+    be as in \Cref{def.private}. In a typical execution against $\pipriv$, for
+    every chain $\ch'$ adopted by an honest miner at round $r$ we have
+    $\ch\meet\ch'\preceq\ch_0$, and
+    \begin{align}
+        \len{\ch}-\len{\ch_0} &> (\advr-\epsilon)fs,
+            \label{eq.attfork}\\
+        \len{\ch}-1 &> (1+\advr-2\epsilon)fr_0+(\advr-\epsilon)fs.
+            \label{eq.attheight}
+    \end{align}
+\end{lemma}

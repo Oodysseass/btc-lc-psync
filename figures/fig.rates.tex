@@ -51,8 +51,12 @@
   \draw[very thick,dashed,cadv] (3.7333,2.4889) -- (8,3.2);
   % the worst case of the simple rule: the prefix is there at round 0, and the
   % adversary mines the tail over all r rounds, along the same line
+  %% The short caption does not describe this case, so the short version does
+  %% not draw it.
+  \ifdefined\shortversion\else
   \draw[thick,dashed,cadv] (0,1.8667) -- (3.7333,2.4889);
   \draw[line width=1.8pt,call] (0,0) -- (0,1.8667);
+  \fi
   \fill (3.7333,2.4889) circle (1.8pt) node[above left] {$\ch_0$};
   \fill (8,3.2) circle (1.8pt) node[above left] {$\ch$};
   \fill (8,4) circle (1.8pt) node[above left] {$\ch'$};
@@ -79,8 +83,8 @@ honest miners (blue) and of the adversary alone (red), each inside the band of
 a typical execution. In the worst case, the received chain $\ch$ grows at the
 top rate up to its prefix $\ch_0$, and the adversary mines the rest in private,
 along the dashed red line. Our rule prunes $\prn(r,\hgt)$ blocks, down to
-$\ch_0$. The simple rule prunes $\prn(r)$ blocks, the height of the red line at
-round $r$.}\label{fig.rates}
+$\ch_0$. The simple rule prunes $\prn(r)$ blocks, the height of the solid red
+line at round $r$.}\label{fig.rates}
 \else
 \caption{The pruning depth, drawn for $\advr=\frac{1}{3}$ as height against
 round. The three lines are the mining rates of everybody together (violet), of
@@ -93,7 +97,7 @@ private, along the dashed red line. Our rule prunes $\prn(r,\hgt)$ blocks,
 which takes $\ch$ down to the height of $\ch_0$. The simple rule assumes
 instead that the prefix was already there at round $0$, on the height axis, and
 that the adversary mined the rest over all $r$ rounds, along the dashed red line
-extended to that axis. So it prunes $\prn(r)$ blocks, the height of the red
-line at round $r$.}\label{fig.rates}
+extended to that axis. So it prunes $\prn(r)$ blocks, the height of the solid
+red line at round $r$.}\label{fig.rates}
 \fi
 \end{figure}

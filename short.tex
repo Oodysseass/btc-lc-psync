@@ -39,4 +39,13 @@
 \bibliographystyle{splncs04}
 \bibliography{bibliography/ref}
 
+\appendix
+%% Link anchors of the appendices must differ from those of Sections 1 to 3,
+%% or a link to Appendix A lands on Section 1.
+\renewcommand{\theHsection}{\Alph{section}}
+%% References to these sections read "Appendix A", not "Section A".
+\crefalias{section}{appendix}
+\crefalias{subsection}{appendix}
+\input{09appendix}
+
 \end{document}

@@ -1,7 +1,43 @@
+%% This file is the appendix of both versions. The short version defines
+%% \shortversion. Its body leaves out some definitions and statements of the
+%% full version, and the blocks under \ifdefined\shortversion supply them.
+\ifdefined\shortversion
+    \newcommand{\refu}{the definition of $u(r,D)$}
+    \newcommand{\reftree}{the definition of $\bt_r$}
+\else
+    \newcommand{\refu}{\Cref{eq.u}}
+    \newcommand{\reftree}{\Cref{def.tree}}
+\fi
+
 \section{Model details}
 \label{appendix.model}
 
 This appendix collects the parts of the model that only the proofs use.
+
+\ifdefined\shortversion
+\subsection{Notation}
+
+The random oracle is $H\colon\{0,1\}^*\to\{0,1\}^\kappa$, and a single query
+yields a block with probability $p=T/2^\kappa$. We assume that the adversary
+makes all her $tq$ queries in every round. This loses no generality, since she
+can ignore the answers. Function $\fn{maxvalid}$ returns the longest valid
+chain among its arguments and breaks ties towards the local chain of the
+miner. The chain that a miner adopts at round $r$ is the return value of
+$\fn{maxvalid}$ on its local chain and the chains it received. A miner
+\emph{has a chain at round $r$} if this was the local chain it started the
+round with. The chain it adopts at round $r$, extended by the block it
+computes at round $r$ if any, is its local chain at round $r+1$. Every miner
+has a chain of length $1$ at round $1$. We write $f_2$ for the probability that
+two or more honest miners compute a block in the same round. For rounds
+$r\le r'$ we write $[r,r']$ for the set of rounds $\{r,\dots,r'\}$, and
+$[r,r']=\emptyset$ when $r'<r$.
+
+Every block contains the hash of its predecessor. We write $\ch[i{:}j]$ for the subsequence of $\ch$ at heights $i,\dots,j-1$.
+We omit $i$ when the range starts at the beginning of $\ch$, and $j$ when it
+extends to the end. When $k\ge\len{\ch}$, $\prune{\ch}{k}$ is the empty
+sequence. For chains $\ch_1$ and $\ch_2$, we write $\ch_1\meet\ch_2$ for the
+longest chain that is a prefix of both.
+\fi
 
 \subsection{Random variables}
 
@@ -14,7 +50,7 @@ independent coins with success probability $p$, and $\mathbb{E}[Z_r]=pqt$. A rou
 and a round with $Y_r=1$ is a convergence opportunity. For a set of rounds $S$
 we write $X(S)=\sum_{r\in S}X_r$ and define $Y(S)$ and $Z(S)$ in the same way.
 We set $X_0=Y_0=Z_0=0$, so that a set of rounds containing the index $0$
-contributes nothing at that index. So $f=\mathbb{E}[X_r]$ is the parameter of
+contributes nothing at that index. For $r\ge1$, $f=\mathbb{E}[X_r]$ is the parameter of
 \Cref{sec.model}. From~\cite[Equation~(1)]{gkl24},
 \begin{equation}\label{eq.rates}
     (1-f)\,pq(n-t) < f < pq(n-t) .
@@ -71,11 +107,11 @@ $\ftwo$ in place of $f_2$. The proofs use them in this form.
 
 For $\lambda=\Omega(\log^2\kappa)$ the probability $\typ$ is negligible in
 $\kappa$. The theorem is~\cite[Theorem 4.5]{gkl24} with two Chernoff bounds
-added, for $W(S)$ and for the lower bound on $Z(S)$, which is where its first
+added, for $W(S)$ and for the lower bound on $Z(S)$, which is why its first
 coefficient is $6$ rather than $4$.
 
 \begin{proofof}{\Cref{thm.typical}}
-    By~\cite[Theorem 4.5]{gkl24}, the probability that some condition of
+    By~\cite[Theorem 4.5 and Lemma 4.6]{gkl24}, the probability that some condition of
     \Cref{def.typical} other than the two added bounds fails is at most
     $4L^2e^{-\Omega(\epsilon^2\lambda f)}+3Q^22^{-\kappa}+[(n-t)L]^22^{-\nu}$.
     It remains to bound the probability that an added condition fails, and
@@ -83,7 +119,7 @@ coefficient is $6$ rather than $4$.
     trials with mean $\mu=f_2|S|$, the $W_r$ of distinct rounds being
     independent for the same reason as the $X_r$ in~\cite{gkl24}. For $a>0$
     the Chernoff bound gives $\Pr[W(S)\ge\mu+a]\le\exp(-a^2/(2\mu+a))$. Take
-    $a=\epsilon f|S|$. \Cref{asm.majority} gives $f<1/3$, so by \Cref{lem.fsq}
+    $a=\epsilon f|S|$. \Cref{asm.majority} gives $f<1/3$, so, by \Cref{lem.fsq}, we have
     $2f_2<f^2/(1-f)^2<3f^2$ and $3f+\epsilon<2$, and
     \[
         \frac{a^2}{2\mu+a} = \frac{\epsilon^2f^2|S|}{2f_2+\epsilon f}
@@ -132,7 +168,8 @@ Two facts about the block tree follow from the protocol and from
 
 \begin{proofof}{\Cref{lem.membership}}
     Every block of a valid chain, other than the genesis block, passes a
-    verification query to $H$. No guess occurs (\Cref{def.typical}), so a
+    verification query to $H$ when the client checks the chain at round $r$. No
+    guess occurs (\Cref{def.typical}), so a
     computation query for the block came first, and the block was computed in a
     round of $[0,r]$. For the second claim, let $B$ be a
     block of a chain adopted by an honest miner at round $r$, other than the
@@ -204,7 +241,8 @@ $r+u_M$ to every later round.
 \section{Proofs for security}
 \label{appendix.analysis}
 
-This appendix proves \Cref{thm.safety,cor.consistency,thm.liveness}. Throughout,
+This appendix proves \Cref{lem.length} and the statements of
+\Cref{sec.analysis}. Throughout,
 the execution is $(\epsilon,\lambda)$-typical, \Cref{asm.majority} holds, the
 standing assumption on $\lambda$ of \Cref{sec.analysis} holds, and the constants
 $\maxr$, $\advrone$ and $k_0$ are those of \Cref{sec.construction}. We use one
@@ -275,7 +313,7 @@ The growth bounds of \Cref{lem.length} follow from
             (1+\epsilon)fr'+\left(\frac{\advr}{1-f}+\epsilon\right)fr' = \maxr f r',
     \]
     where the last equality uses $\frac{\advr}{1-f}=\advr+\frac{\advr f}{1-f}$.
-    This proves the first item. For the second, every honest miner has a
+    This proves the first bound. For the second, every honest miner has a
     chain of length $1$ at round $1$. From \Cref{lem.growth}, every honest
     miner adopts at round $r$ a chain of length at least $1+X([1,r-1])$.
     Since $r-1\ge\lambda$, \Cref{def.typical} gives $X([1,r-1])>(1-\epsilon)f(r-1)$,
@@ -285,13 +323,14 @@ The growth bounds of \Cref{lem.length} follow from
 \subsection{Counting}
 
 Fix a round $r$, a chain $\ch\in\bt_r$, and a chain $\ch'$ that an honest
-miner adopts at round $r$. As in \Cref{sec.construction}, their fork point
+miner adopts at round $r$. We make the fork point of \Cref{sec.construction} precise: their fork point
 is the last honest block of $\ch\meet\ch'$. The next lemma counts the blocks of
 each chain above the fork point. The honest miners kept extending $\ch'$
 after the fork point was mined, so $\ch'$ gained at least one block in every
 successful round. Each block of $\ch$ above the fork point is of one of three
 kinds: either (a) it is adversarial, or (b) it is an honest block mined in a
-convergence opportunity, and then the block of $\ch'$ at the same height is
+convergence opportunity before round $r$, and then the block of $\ch'$ at the
+same height is
 adversarial by \Cref{lem.unique}, so it can be matched with that block, or (c) it
 is an honest block mined at round $r$, or in a round in which two or more honest
 miners found a block. So $\ch$ gained at most as many blocks as the
@@ -316,7 +355,7 @@ found a block, plus one for round $r$.
 
 \begin{proofof}{\Cref{lem.count}}
     The genesis block is honest and lies on both chains, so $\bst$ exists.
-    From \Cref{def.tree} and \Cref{lem.membership}, every block of $\ch$ was
+    From \reftree{} and \Cref{lem.membership}, every block of $\ch$ was
     computed in a round of $[0,r]$ and every block of $\ch'$ in a round of
     $[0,r-1]$. The block $\bst$ lies on $\ch'$ and was computed at round
     $\rst$, so $\rst\le r-1$. No predictions occur, so along a chain the round
@@ -359,10 +398,11 @@ found a block, plus one for round $r$.
     $\ch'[i]$ exists. Since $i>\pos$ and $\ch[i]$ is honest, $\ch'[i]\ne\ch[i]$
     by the maximality of $\pos$, so $\ch'[i]$ is adversarial by
     \Cref{lem.unique}. It lies on $\ch'[\pos+1{:}]$, so by the first item
-    it was computed in a round of $S'$. The map is injective: two blocks at
-    distinct heights of one chain are distinct, and $\ch[i]=\ch'[i']$ would
-    force $i=i'$ since no copies occur, with $\ch[i]$ adversarial and $\ch[i']$
-    honest. Each adversarial block is the output of a distinct successful
+    it was computed in a round of $S'$. The map is injective. Two blocks at
+    distinct heights of one chain are distinct. If an adversarial $\ch[i]$
+    equalled the image $\ch'[i']$ of an honest $\ch[i']$, then $i=i'$ since no
+    copies occur, and $\ch[i]$ would be both adversarial and honest. Each
+    adversarial block is the output of a distinct successful
     adversarial query, and $Z(S')$ counts the successful adversarial queries in
     the rounds of $S'$. Hence $a+h_1\le Z(S')$, and
     $\len{\ch[\pos+1{:}]}=a+h_1+h_2\le Z(S')+W(S)+1$.
@@ -373,9 +413,10 @@ found a block, plus one for round $r$.
 The first step compares $\ch$ with $\ch'$ directly. Let $d$ be the number of
 blocks of $\ch$ above their fork point. Every block of $\ch$ that is not on
 $\ch'$ is among them, so it is enough to bound $d$. Above the fork point,
-$\ch'$ has $d$ blocks plus the amount by which it is longer than $\ch$. The
-honest miners mined these in successful rounds, and over the same rounds
-the fork gained at most about $\advrtwo$ blocks for each of them. So $d$ is at
+$\ch'$ has $d$ blocks plus the amount by which it is longer than $\ch$. It
+has at least one of these blocks for every successful round since the fork
+point, and over the same rounds the fork gained at most about $\advrtwo$ blocks
+for each successful round. So $d$ is at
 most about $\advrtwo$ times the sum of $d$ and the difference in length.
 Rearranging, $\ch$ has about $\advrtwo/(1-\advrtwo)$ blocks off $\ch'$ for
 every block by which it is shorter, plus a constant.
@@ -424,7 +465,8 @@ every block by which it is shorter, plus a constant.
     \Cref{lem.rho}, so $d<\frac{\advrtwo(\len{\ch'}-\len{\ch})+2f+1}{1-\advrtwo}$.
 \end{proofof}
 
-The coefficient $\advrtwo/(1-\advrtwo)$ tends to $\advr/(1-\advr)$.
+The coefficient $\advrtwo/(1-\advrtwo)$ tends to $\advr/(1-\advr)$ as $f$ and
+$\epsilon$ tend to $0$.
 The client cannot
 use \Cref{lem.prefix} as it stands, because it does not know $\len{\ch'}$. The
 second step replaces $\len{\ch'}$ by the round, with the argument of
@@ -474,9 +516,9 @@ each.
 The maximum in \Cref{lem.round} is the pruning depth $\prn(r,\len{\ch}-1)$ of
 \Cref{eq.depth}. So the chain the client computes from $\ch$ is a prefix of
 every chain that an honest miner adopts at the round of receipt. For later
-rounds, \Cref{sec.analysis} splits into two cases. The first uses the common
+rounds, the proof of \Cref{thm.safety} splits into two cases. The first uses the common
 prefix property (\Cref{lem.commonprefix}). The second needs the same property
-for a chain that no honest miner holds, and the next lemma repeats the proof
+for a chain that an honest miner need not hold, and the next lemma repeats the proof
 of~\cite[Theorem 4.10]{gkl24} for such a chain.
 
 The proof rests on a statement about a single round~\cite[Lemma
@@ -568,23 +610,34 @@ do.
 \end{proofof}
 
 \begin{proofof}{\Cref{cor.consistency}}
-    Exchanging the two clients if needed, assume $r_1\le r_2$. Since $t<n$, some
+    Let $\ch_1$ and $\ch_2$ be two chains that clients compute, from chains
+    received at rounds $r_1$ and $r_2$. Exchanging them if needed, assume
+    $r_1\le r_2$. Since $t<n$, some
     miner is honest, and it adopts a chain $\ch'$ at round $r_2$.
     \Cref{thm.safety}, applied to each client with $r'=r_2$, gives
-    $\ch_1\preceq\ch'$ and $\ch_2\preceq\ch'$. Two prefixes of one chain are
-    prefixes of one another. So the chains a single client computes are pairwise
+    $\ch_1\preceq\ch'$ and $\ch_2\preceq\ch'$. Of two prefixes of one chain, one is
+    a prefix of the other. So the chains a single client computes are pairwise
     comparable. Its output is the longest of them with more than one block, which
     is well defined, and each new output is longer than the previous one and
     therefore extends it. The output is computed from one received chain, so
     \Cref{thm.safety} applies to it.
+\ifdefined\shortversion
+
+    It remains to show that the clients are safe. By the above, of any two
+    chains that clients output, at any two rounds, one is a prefix of the other,
+    unless one of them is $\bot$. If one chain is a prefix of another, then so
+    is its ledger, and the empty ledger is a prefix of every ledger.
+\end{proofof}
+\else
 \end{proofof}
 
 \begin{proofof}{\Cref{cor.ledgersafety}}
-    By \Cref{cor.consistency}, any two chains that clients output, at any two
-    rounds, are prefixes of one another, unless one of them is $\bot$. The
-    ledgers of two chains one of which is a prefix of the other are prefixes of
-    one another, and the empty ledger is a prefix of every ledger.
+    By \Cref{cor.consistency}, of any two chains that clients output, at any
+    two rounds, one is a prefix of the other, unless one of them is $\bot$. If
+    one chain is a prefix of another, then so is its ledger, and the empty
+    ledger is a prefix of every ledger.
 \end{proofof}
+\fi
 
 
 \subsection{Liveness}
@@ -618,7 +671,7 @@ client prunes.
         u_M\ \le\ \frac{5\lambda+8}{1-\epsilon}+1\ <\ \frac{3}{2}(5\lambda+8)+1\ \le\ 10\lambda .
     \]
     Since $\maxr>1$, we have $1-\advrone/\maxr\ge1-\advrone\ge\theta$. With
-    $\theta\le1$ and \Cref{eq.u}, the choice $r'\ge r+u(r,D)$ gives
+    $\theta\le1$ and \refu, the choice $r'\ge r+u(r,D)$ gives
     \[
         r''=r'-D\ \ge\ \frac{(1-\advrone/\maxr)\,r}{\theta}+\frac{D+13\lambda}{\theta}-D
         \ \ge\ r+13\lambda\ \ge\ r_1+3\lambda .
@@ -644,7 +697,7 @@ client prunes.
     \[
         \hgt-\prn(r',\hgt)=B\big(\hgt-h(r')\big) .
     \]
-    Since $\len{\prune{\ch}{k}}=\hgt+1-k>\hgt-\prn(r',\hgt)$, it suffices
+    Since $\len{\prune{\ch}{k}}\ge\hgt+1-k>\hgt-\prn(r',\hgt)$, it suffices
     that $B(\hgt-h(r'))\ge\len{\ch_1}$. As $1/B=1-\advrone/\maxr$,
     this reads
     \[
@@ -667,7 +720,7 @@ client prunes.
         \ \le\ \Big(1-\frac{\advrone}{\maxr}\Big)r+D+13\lambda ,
     \]
     where the last step uses $u_M\le10\lambda$ and $4\le\lambda$. By
-    \Cref{eq.u}, the right-hand side is $\theta\,(r+u(r,D))$, which is at most
+    \refu, the right-hand side is $\theta\,(r+u(r,D))$, which is at most
     $\theta r'$.
 
     Finally, since $k_0\ge2\lambda f$ and $r_1<r''$, \Cref{lem.commonprefix}
@@ -676,7 +729,15 @@ client prunes.
     so $\prune{\ch_1}{k_0}\preceq\prune{\ch}{k}$.
 \end{proofof}
 
+\ifdefined\shortversion
+After \Cref{thm.liveness}, \Cref{sec.analysis} claims that the clients are
+live, with $u(r,D)$ rounds, if every client receives a $D$-stale chain at every
+round after round $D$.
+
+\begin{proofof}{this claim}
+\else
 \begin{proofof}{\Cref{cor.ledgerliveness}}
+\fi
     Let an honest transaction $\tx$ be given as input to every honest miner
     at every round from $r$ on, let $P$ be a client, and let
     $r'=\lceil r+u(r,D)\rceil$. Since $1-\epsilon-\advrone<1$, we have
@@ -694,11 +755,24 @@ computed at round $r$ may be extended by a query made in the same round.
 \Cref{lem.length} counts adversarial blocks by $Z$, which counts queries, so it
 already allows this.
 
+\ifdefined\shortversion
+\Cref{sec.tightness} describes the private mining attack in words. The proofs
+use the following definition of it.
+
+\input{statements/def.private}
+
+The next lemma states the properties of the attack that the proofs use. The
+honest miners never see the private blocks, and the chain $\ch$ that the
+client receives is long.
+
+\input{statements/lem.attack}
+\fi
+
 \begin{proofof}{\Cref{lem.attack}}
     Write $S_1=[1,r_0]$, $S_2=[r_0+1,r]$ and $\ell_0=\len{\ch_0}$. In the
     rounds of $S_1$ the public chain gains one block in every successful round
-    and one block for every adversarial block. In the rounds of $S_2$ only the
-    private branch of the adversary grows on top of $\ch_0$. We first establish
+    and one block for every adversarial block. In the rounds of $S_2$ the
+    adversary extends only her private branch on top of $\ch_0$. We first establish
     three facts, and then bound the random variables in them with
     \Cref{def.typical}. The first two hold in every execution, and the third in
     every typical one.
@@ -713,8 +787,8 @@ already allows this.
     the longest chain among the genesis chain and the chains sent at rounds up
     to $r'$ has length $L_{r'}+X_{r'}$. The adversary extends it by $Z_{r'}$
     blocks and sends the result, of length $L_{r'+1}$. At round $r'+1$ every
-    honest miner receives it, and the chain it has is at most
-    $L_{r'}+X_{r'}$ long, so it adopts a chain of length $L_{r'+1}$. The case
+    honest miner has or receives a chain of this length, and no chain sent so
+    far is longer, so it adopts a chain of length $L_{r'+1}$. The case
     $r'=r_0+1$ is the claim.
 
     Second, $\len{\ch}=\ell_0+Z(S_2)$. In the rounds of $S_2$ the adversary
@@ -744,6 +818,17 @@ already allows this.
     $\ch\meet\ch'$, and hence of $\ch_0$ by \Cref{lem.attack}. This
     contradicts $\len{\prune{\ch}{k}}>\len{\ch_0}$.
 \end{proofof}
+
+\ifdefined\shortversion
+The lower bound of \Cref{thm.tight} rests on the following theorem. If $\hgt$
+is at most the right-hand side of \Cref{eq.attheight}, then against
+$\pipriv^\hgt$ the client receives a chain of height $\hgt$. Every block of
+this chain above $\ch_0$ is private. By \Cref{lem.length}, $\ch_0$ has height
+less than $\maxr fr_0$, since $r_0\ge\lambda$. So a safe rule prunes more than
+$\hgt-\maxr fr_0$ blocks.
+
+\input{statements/thm.lower}
+\fi
 
 \begin{proofof}{\Cref{thm.lower}}
     The strategy $\pipriv^\hgt$ acts as $\pipriv$ in every round, and only the
@@ -787,7 +872,7 @@ already allows this.
     Write $I=\advr((1+\advr)fr-\hgt)$. Since $\hgt\le(1+\advr)fr$, we have
     $0\le I<2fr$.
 
-    For the first item, let
+    For the bound on $R(r,\hgt)$, let
     $r_0=\lceil(\hgt/f-(\advr-\epsilon)r)/(1-\epsilon)\rceil$ and $s=r-r_0$.
     The lower and the upper bound on $\hgt$ give
     \[
@@ -801,7 +886,7 @@ already allows this.
         =f\big[(1-\epsilon)r_0+(\advr-\epsilon)r\big]\ \ge\ \hgt .
     \]
     So \Cref{thm.lower} applies. Consider a typical execution against
-    $\pipriv^\hgt$. By the hypothesis on $R$, a client running $R$ computes at
+    $\pipriv^\hgt$, which exists by the assumption of \Cref{sec.model}. By the hypothesis on $R$, a client running $R$ computes at
     round $r$ a prefix of every chain adopted by an honest miner. By
     \Cref{thm.lower}, this cannot happen if $R(r,\hgt)\le\hgt-\maxr fr_0$. So
     $R(r,\hgt)>\hgt-\maxr fr_0$. Write
@@ -827,9 +912,10 @@ already allows this.
         R(r,\hgt)\ >\ I-(3f+10\epsilon)fr-1 .
     \]
 
-    For the second item, if $\prn(r,\hgt)=k_0$, then, since $I\ge0$,
+    For the bound on $\lceil\prn(r,\hgt)\rceil$, if $\prn(r,\hgt)=k_0$, then,
+    since $f<1/3$ and $I\ge0$,
     \[
-        \prn(r,\hgt)=2(\lambda+2)f\ \le\ 2\lambda f+2\ \le\ I+4\lambda f+7 .
+        \lceil\prn(r,\hgt)\rceil\ <\ 2(\lambda+2)f+1\ <\ 2\lambda f+3\ \le\ I+4\lambda f+7 .
     \]
     Otherwise, write $g=\ftwo/f=f/(2(1-f)^2)$. Since $f<1/3$,
     \[
@@ -855,7 +941,7 @@ already allows this.
         \ \le\ \frac{27}{4}f+6\epsilon .
     \]
     The term $-(\advrone-\advr)\hgt$ is at most $0$. By \Cref{lem.rho},
-    $\advrone<1$, so $\advrone\maxr f\lambda<2\lambda f$, and
+    $\advrone\le\advrtwo<1$, so $\advrone\maxr f\lambda<2\lambda f$, and
     $\maxr(2f+1)<4$. Hence
     \[
         (1-g)\prn(r,\hgt)-I\ \le\ \Big(\frac{27}{4}f+6\epsilon\Big)fr+2\lambda f+4 .
@@ -865,6 +951,9 @@ already allows this.
         \prn(r,\hgt)-I
         &=\frac{(1-g)\prn(r,\hgt)-I+gI}{1-g}
         \ \le\ \frac{8}{5}\Big((9f+6\epsilon)fr+2\lambda f+4\Big)\\
-        &\le\ (15f+10\epsilon)fr+4\lambda f+7 .
+        &\le\ (15f+10\epsilon)fr+\frac{16}{5}\lambda f+\frac{32}{5} .
     \end{align*}
+    Since $\lambda f\ge2$, we have
+    $\frac{16}{5}\lambda f+\frac{32}{5}+1\le4\lambda f+7$. Therefore
+    $\lceil\prn(r,\hgt)\rceil<\prn(r,\hgt)+1\le I+(15f+10\epsilon)fr+4\lambda f+7$.
 \end{proofof}

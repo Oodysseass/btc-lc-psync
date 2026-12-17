@@ -3,18 +3,21 @@
 
 No constant depth is safe, and every safe rule that reads only the round and
 the height prunes about as much as \Cref{alg.client}. Throughout this section
-$\advr=t/(n-t)>\epsilon$, that is, the public bound $\advr$ is tight.
+$\advr=t/(n-t)>\epsilon$, that is, the public bound $\advr$ is tight. The
+proofs are in \Cref{appendix.tightness}.
 
 \paragraph{Private mining.}
 
-Both results use one attack, with integer parameters $r_0,s\ge\lambda$. In
+Both results use one attack (\Cref{def.private}), with integer parameters
+$r_0,s\ge\lambda$. In
 each of the first $r_0$ rounds the adversary extends a longest public chain and
 sends her blocks to all miners at once, so the honest chain grows at a rate of
 about $(1+\advr)f$. In the next $s$ rounds she extends in private a longest
 chain that an honest miner adopts at round $r_0+1$. At round $r=r_0+s$ she
 sends the client the resulting chain $\ch$, or $\ch$ cut at a height $\hgt$ of
 her choice. In a typical
-execution its private part has more than $(\advr-\epsilon)fs$ blocks.
+execution its private part has more than $(\advr-\epsilon)fs$ blocks
+(\Cref{lem.attack}).
 
 \begin{corollary}[No constant depth]\label{cor.constant}
     Let $k\ge0$ and $r_0,s\ge\lambda$ be integers with
@@ -46,7 +49,7 @@ each up to an error.
     every typical execution, a client running $R$ computes at round $r$ a chain
     that is a prefix of every chain adopted by an honest miner at round $r$.
     Then $R(r,\hgt)>I-(3f+10\epsilon)fr-1$. Moreover,
-    $\prn(r,\hgt)\le I+(15f+10\epsilon)fr+4\lambda f+7$.
+    $\lceil\prn(r,\hgt)\rceil\le I+(15f+10\epsilon)fr+4\lambda f+7$.
 \end{theorem}
 
 So the rule is tight in the following sense: at every round and height in
@@ -56,7 +59,8 @@ is a fraction of order $f+\epsilon$ of the height $fr$ of an honest chain. It
 is linear in $r$, as $I$ is, because a typical execution fixes a count of
 blocks over $r$ rounds only up to such a fraction. A chain
 adopted by an honest miner when the adversary does not mine has height about
-$fr$, for which $I=\advr^2fr$. So every safe rule prunes about a $\advr^2$
+$fr$, for which $I=\advr^2fr$. So, when this height is in the range, every
+safe rule prunes about a $\advr^2$
 fraction of an honest chain, as \Cref{alg.client} does, up to terms of order
 $f+\epsilon$ and $\lambda/r$ in the fraction. The bounds determine $\advr^2$
 only when it is large compared with $f+\epsilon$. The chain quality bound
@@ -66,6 +70,6 @@ of~\cite{gkl24} is tight in the same sense.
 
 The lower bound covers rules that are a function of the round and of the
 height of one received chain. It does not cover rules that also read
-timestamps, the target or the contents of blocks, which are outside the model
-of \Cref{sec.model}, nor clients that start from trusted state, such as a
-checkpoint (\Cref{sec.discussion}).
+the contents of blocks, or timestamps and a variable target, which are outside
+the model of \Cref{sec.model}, nor clients that start from trusted state, such as a
+checkpoint.

@@ -5,11 +5,10 @@ The client is safe and live. Throughout, the execution is typical,
 \Cref{asm.majority} holds, and, in addition to $\lambda\ge2/f$,
 $\lambda\ge\frac{(2f+1)(1-\epsilon)}{2f(1-\epsilon-\advrone)}-2$. The proof of
 safety needs this second bound, which is about $1/(2f(1-\advr))$ when
-$1-\advr$ is large compared with $f$ and $\epsilon$. The proofs count the
+$1-\advr$ is large compared with $f$ and $\epsilon$. The proofs, in \Cref{appendix.analysis}, count the
 blocks of a received chain above its fork point with an honest chain, and
-match each of them with an adversarial block, or with a round in which two or
-more
-honest miners compute a block. For the rounds after the receipt, they use the
+match all but at most one of them with an adversarial block, or with a round
+in which two or more honest miners compute a block. For the rounds after the receipt, they use the
 floor $k_0$ and the common prefix argument of~\cite{gkl24}.
 
 \begin{theorem}[Safety]\label{thm.safety}
@@ -21,8 +20,8 @@ floor $k_0$ and the common prefix argument of~\cite{gkl24}.
 \end{theorem}
 
 \begin{corollary}[Consistency]\label{cor.consistency}
-    In a typical execution, any two chains computed by clients running
-    \Cref{alg.client} are prefixes of one another. In particular, the output of a client never
+    In a typical execution, of any two chains computed by clients running
+    \Cref{alg.client}, one is a prefix of the other. In particular, the output of a client never
     shrinks, and the clients are safe (\Cref{def.ledger}).
 \end{corollary}
 

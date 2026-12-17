@@ -1,0 +1,20 @@
+\begin{definition}[Private mining]\label{def.private}
+    Let $r_0,s\ge1$ be integers and $r=r_0+s$. The strategy $\pipriv$ with parameters
+    $r_0$ and $s$ is the following.
+    \begin{enumerate}
+        \item In every round of $[1,r_0]$, after the honest miners have
+            sent their messages, the adversary spends every query on extending
+            a longest chain among the genesis chain and the chains sent by any
+            party so far, each block extending the one before. She sends every
+            block to all miners at once.
+        \item Let $\ch_0$ be a longest chain adopted by an honest miner at
+            round $r_0+1$. In every round of $[r_0+1,r]$ the adversary spends
+            every query on extending $\ch_0$, each block extending the one
+            before. She sends nothing to the miners.
+        \item At round $r$ she sends the client the chain $\ch$ formed by
+            $\ch_0$ and her blocks of the rounds of $[r_0+1,r]$.
+    \end{enumerate}
+    For $\hgt\in\mathbb{N}$, the strategy $\pipriv^\hgt$ is the same, except that at
+    round $r$ she sends the client $\ch[{:}\hgt+1]$, the chain $\ch$ cut at
+    height $\hgt$, whenever $\ch$ has height at least $\hgt$.
+\end{definition}

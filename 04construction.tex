@@ -20,8 +20,9 @@ each attempt finds a block with a fixed probability. In the terms of
 \Cref{sec.model}, the chain of the honest miners grows by about $f$ blocks
 per round, the adversary mines at most about $\advr f$ blocks per round and no chain
 grows faster than about $(1+\advr)f$ blocks per round. The honest chain grows at
-least that fast because honest miners build on the longest chain they see,
-and no chain grows faster because every block is somebody's work. The client
+least as fast as $f$ because honest miners build on the longest chain they see,
+and no chain grows faster than $(1+\advr)f$ because every block is somebody's
+work. The client
 knows these rates before it sees a single block, and \Cref{fig.rates} draws them
 as three lines. The band around each line is how far a typical execution can
 stray from it, and \Cref{lem.length} makes this exact.
@@ -36,10 +37,11 @@ cannot see where one ends and the other begins, but it can bound the length of
 the tail. Based on the adversarial chain growth, we can make a simple
 observation: in the worst case the adversary has been mining in private for all
 $r$ rounds and has produced at most about $\advr fr$ blocks. That means a client that
-prunes $\advr fr$ blocks from any chain received at round $r$ should be safe.
+prunes about $\advr fr$ blocks from any chain received at round $r$ should be
+safe.
 \Cref{fig.rates} shows what this simple rule prunes.
 
-This is indeed true, but the rule prunes much more than it has to. A chain as
+Up to small terms this is true, but the rule prunes much more than it has to. A chain as
 tall as an honest chain has height about $fr$, and the rule prunes a $\advr$
 fraction of it. For $\advr=\frac{1}{2}$, that is half the chain.
 
@@ -54,7 +56,7 @@ Up to a fork point, honest and adversarial blocks extend it together, at a rate
 of about $(1+\advr)f$. After the fork point, only the adversary extends it, at a
 rate of about $\advr f$. This gives us a simple intuition: if a chain is long
 enough, it must have forked late, and a late fork point leaves the adversary few
-rounds to mine above it. If the chain is not long enough, it must have forked
+rounds to mine above it. If the chain is not long enough, it may have forked
 early, and an early fork point leaves the adversary many rounds to mine above
 it. \Cref{fig.rates} draws the worst case.
 
@@ -160,4 +162,5 @@ for the bounds of \Cref{def.typical} to apply to the fork.
 \input{algorithms/alg.client}
 
 \Cref{sec.analysis} shows that this client is safe and live, and
-\Cref{sec.tightness} that it prunes no more than it has to.
+\Cref{sec.tightness} that every safe rule that reads only the round and the
+height prunes as much, up to lower-order terms in $f$ and $\epsilon$.

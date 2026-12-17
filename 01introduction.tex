@@ -34,10 +34,10 @@ usual assumption of sleepy clients, where the client knows when it was asleep,
 gets everything it missed when it wakes, and assumes synchrony while it is
 awake.
 
-We frame this in a hybrid network model. On the one hand we model the network of
+We frame this in a hybrid network model (\Cref{fig.model}). On the one hand we model the network of
 miners as synchronous, with a bounded network delay known to everybody. On
 the other hand we allow the clients' connections to be asynchronous. Miners
-are specific machines, optimized to stay well connected. Clients are everyday
+are specialized machines, optimized to stay well connected. Clients are everyday
 devices whose connection can be poor: wallets on airplanes, laptops behind a
 router under someone else's control, or any device that is under a
 denial-of-service attack. A model with synchronous miners and asynchronous
@@ -54,11 +54,11 @@ run the bitcoin backbone protocol unmodified.
 \paragraph{Construction overview.}
 When a client wakes up, it asks the network for a chain and waits until it
 receives one. It has access to a trusty clock and knows the round $r$ when it
-received the chain $\ch$. From the round alone, the client can estimate how
-long the chains of the honest miners are. From the received chain, it
-prunes a suffix in order to compute a confirmed prefix of $\ch$. Chains close
-to that length share a long common prefix, and pruning $k$ blocks from their tip
-leaves a stable chain, as in bitcoin. The adversary, however, can hand the
+received the chain $\ch$. From the received chain, it prunes a suffix in order
+to compute a confirmed prefix of $\ch$. From the round alone, the client can
+estimate how long the chains of the honest miners are. Chains close to that
+length share a long common prefix, and pruning a constant number $k$ of blocks
+from their tip leaves a stable chain, as in bitcoin. The adversary, however, can hand the
 client a shorter chain, which forked from the honest chain much earlier than $k$
 blocks before its tip (\Cref{fig.tree}). In contrast to the confirmation rule
 under a synchronous network, our client therefore does not prune a constant
@@ -112,8 +112,8 @@ made explicit in~\cite{cuamdr}, which separates clients that sleep from clients
 that are always on, and clients that only listen from clients that also speak.
 Longest chain consensus reaches its optimal resilience there for sleepy clients
 that only listen. A sleepy client knows when it slept and assumes synchrony
-while it is awake. Our client model is strictly stronger, assuming no delay
-bound and keeping only the clock. Lewis-Pye and Roughgarden~\cite{lpr21}
+while it is awake. Our client assumes no delay bound and keeps only its
+clock. Lewis-Pye and Roughgarden~\cite{lpr21}
 observe that, if bitcoin with a known total mining power could be implemented in
 a timed setting, a chain alone would prove that its blocks are confirmed, and
 they leave this open. We make it concrete: our client takes the time from its

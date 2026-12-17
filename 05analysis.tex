@@ -11,9 +11,8 @@ only for $\advr$ above about $3/4$. The proofs are in
 
 The proofs make the argument of \Cref{sec.construction} exact. They count the
 blocks of a received chain above its fork point with an honest chain, and
-match each of them with an adversarial block, or with a round in which two or
-more
-honest miners compute a block. For the round of receipt, this bounds the number of
+match all but at most one of them with an adversarial block, or with a round
+in which two or more honest miners compute a block. For the round of receipt, this bounds the number of
 blocks of the received chain that are on a private fork, off the honest chain.
 Later rounds split into two cases. If the received chain is shorter than some
 honest chain, what the client keeps lies at least $k_0$ blocks deep in that
@@ -50,8 +49,8 @@ The two clients never communicate, and either one may receive every chain from
 the adversary. A client that hears only the adversary may confirm nothing, but
 it never confirms a block that is off the honest chain.
 
-The ledger of a client is read off the chain it outputs, and ledgers of chains
-that are prefixes of one another are prefixes of one another.
+The ledger of a client is read off the chain it outputs, and if one chain is a
+prefix of another, then so is its ledger.
 
 \begin{corollary}[Ledger safety]\label{cor.ledgersafety}
     In a typical execution, clients running \Cref{alg.client} are safe.
@@ -61,7 +60,7 @@ that are prefixes of one another are prefixes of one another.
 \label{sec.liveness}
 
 Liveness needs a chain to arrive. The adversary controls the link of the client.
-If she never delivers an honest chain, the client confirms nothing.
+If she never delivers an honest chain, the client may confirm nothing.
 When an honest chain does arrive, even a stale one, the client confirms every
 transaction that the honest miners have had long enough. The next theorem
 says how long is long enough. For a round $r$ and an integer $D\ge0$, let
@@ -98,11 +97,10 @@ $\advr/(1+\advr)$ and $1-\epsilon-\advrone$ is about $1-\advr$, so $u(r,D)$ is
 about $\frac{\advr^2}{1-\advr^2}r+\frac{D+13\lambda}{1-\advr}$. A transaction
 given to the honest miners at round $r$ is confirmed at most about
 $\frac{\advr^2}{1-\advr^2}r$ rounds later, and every round by which the chain
-the client receives is stale costs at most $\frac{1}{1-\advr}$ more. In bitcoin
+the client receives is stale costs at most about $\frac{1}{1-\advr}$ more. In bitcoin
 this delay is a constant. For the client it grows with the round, and
 \Cref{sec.tightness} shows that every safe rule that reads only the round and
-the height prunes as much, up to terms that are small when $f$ and $\epsilon$
-are small.
+the height prunes as much, up to lower-order terms in $f$ and $\epsilon$.
 
 \paragraph{Concrete parameters.}
 

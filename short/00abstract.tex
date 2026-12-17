@@ -1,7 +1,8 @@
 Bitcoin clients have assumed that messages arrive on time and that one of
 their peers is honest. We show that a client needs neither. We keep the miners
 synchronous and give the client an asynchronous connection, which the adversary
-controls. The client holds only a clock. It confirms a block once the block is
+controls. Beyond the public parameters of the protocol, the client holds only
+a clock. It confirms a block once the block is
 deep enough for the current round and the height of the received chain. We
 prove this rule safe and live in the bitcoin backbone model with a fixed
 target. The client

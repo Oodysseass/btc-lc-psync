@@ -12,7 +12,8 @@ arbitrarily deviate from the protocol.
 
 \paragraph{Rounds.}
 
-Time proceeds in rounds. Rounds are numbered $1,2,\dots$. For $r\le r'$, we
+Time proceeds in rounds. Rounds are numbered $1,2,\dots$, and round $0$ stands
+for the time before the first round. For $r\le r'$, we
 write $[r,r']$ for the set of rounds $\{r,\dots,r'\}$, and $[r,r']=\emptyset$
 when $r'<r$.
 
@@ -71,8 +72,8 @@ transaction \emph{honest} in the sense of~\cite[Definition~6.1]{gkl24}.
 
 Clients are parties that do not participate in the consensus protocol. A client
 is only interested in confirming a ledger that is derived from the chain the
-miners maintain. Miners and clients correspond to the miners of bitcoin and to
-the clients of simplified payment verification~\cite[Section~8]{nakamoto08}.
+miners maintain. Clients correspond to the clients of simplified payment
+verification in bitcoin~\cite[Section~8]{nakamoto08}.
 A client's connection to the rest of the network is asynchronous; the adversary
 can delay messages for any arbitrary amount of time. Thus, the client cannot
 assume that it is going to receive a message from an honest party within a
@@ -124,7 +125,8 @@ $\ch[i]$ is at height $i$. We write $\ch[i{:}j]$ for the subsequence of $\ch$ at
 heights $i,\dots,j-1$. We omit $i$ when the range starts at the beginning of
 $\ch$, and $j$ when it extends to the end. Negative indices count from the end.
 So $\head{\ch}$ is the last block of $\ch$, its \emph{tip}, and $\prune{\ch}{k}$
-is $\ch$ without its $k$ last blocks. When $k\ge\len{\ch}$, $\prune{\ch}{k}=[]$.
+is $\ch$ without its $k$ last blocks. When $\ch$ has at most $k$ blocks,
+$\prune{\ch}{k}$ is the empty sequence $[]$.
 For a real number $x$ we write $\prune{\ch}{x}$ for $\prune{\ch}{\lceil
 x\rceil}$. We write $\len{\ch}$ to denote the length of $\ch$, which is the
 number of blocks of $\ch$ including the genesis block. The height of $\ch$ is
@@ -176,9 +178,10 @@ miners relative to the honest ones.
 
 Let $\lambda\ge2/f$ be an integer. It is a number of rounds, the length of
 the shortest window of rounds over which the counts of blocks concentrate. All
-our statements are about $(\epsilon,\lambda)$-typical executions, as defined
-in~\cite{gkl24} (\Cref{def.typical}). Over any window of $\lambda$ or more
+our statements are about $(\epsilon,\lambda)$-typical executions
+(\Cref{def.typical}), defined following~\cite{gkl24}. Over any window of $\lambda$ or more
 consecutive rounds, every count of blocks in such an execution stays close to
 its expectation, within a margin set by $\epsilon$. Moreover, none of the bad events for the hash function occurs: no insertion,
 copy, prediction or guess, in the sense of~\cite[Definition~4.3]{gkl24}. An execution is typical except with a probability that is
-negligible in $\kappa$ for $\lambda=\Omega(\log^2\kappa)$ (\Cref{thm.typical}).
+negligible in $\kappa$ for $\lambda=\Omega(\log^2\kappa)$ (\Cref{thm.typical}). We
+assume that some execution is typical against every adversary.

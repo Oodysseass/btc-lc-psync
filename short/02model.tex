@@ -2,7 +2,7 @@
 \label{sec.model}
 
 We work in the static synchronous setting of the bitcoin
-backbone~\cite{gkl24} and keep its notation.
+backbone~\cite{gkl24} and keep most of its notation.
 
 \paragraph{Miners.}
 
@@ -38,9 +38,8 @@ $r$, sent or not, and a chain is in $\bt_r$ if all of its blocks are.
 
 \paragraph{Clients.}
 
-Clients do not participate in the protocol. Miners and clients correspond to
-the miners of bitcoin and to the clients of simplified payment
-verification~\cite[Section~8]{nakamoto08}. The connection of a client is
+Clients do not participate in the protocol. They correspond to the clients of
+simplified payment verification in bitcoin~\cite[Section~8]{nakamoto08}. The connection of a client is
 asynchronous: the adversary may delay any message to it for any number of
 rounds, and may send it chains of her own. A client \emph{receives a chain at
 round $r$} when the adversary delivers that chain to it during round $r$. A
@@ -53,8 +52,7 @@ A chain that a client receives at round $r$ is \emph{$D$-stale}, for an
 integer $D\ge0$, if an honest miner adopted it at round $r-D$. The ledger of a
 chain is the sequence of transactions in its blocks. We write
 $\ledger^P_r$ for the ledger of the chain that a client $P$ outputs at round
-$r$, which is empty while $P$ outputs $\bot$, and $\preceq$ also for prefixes
-of ledgers.
+$r$, which is empty while $P$ outputs $\bot$, and $\preceq$ also for ledgers.
 
 \begin{definition}[Ledger safety and liveness]\label{def.ledger}
     Clients are \emph{safe} if, for any two clients $P_1$ and $P_2$, not
@@ -85,12 +83,13 @@ honest miners.
 \paragraph{Typical executions.}
 
 Let $\lambda\ge2/f$ be an integer number of rounds. All our statements are
-about $(\epsilon,\lambda)$-typical executions, which the full
-version~\cite{full} defines following~\cite{gkl24}. In such an execution no
+about $(\epsilon,\lambda)$-typical executions, which \Cref{def.typical}
+defines following~\cite{gkl24}. In such an execution no
 insertion, copy, prediction or guess occurs~\cite[Definition~4.3]{gkl24}, and
 the counts of blocks over at least $\lambda$ consecutive rounds satisfy
 concentration bounds with relative error $\epsilon$. So $\epsilon$ is the error of a Chernoff bound, and $\lambda$
 is the shortest window to which the bound is applied. An execution is not
 typical with a probability that depends on the two as
-$e^{-\Omega(\epsilon^2\lambda f)}$, and is negligible in the security
-parameter $\kappa$ for $\lambda=\Omega(\log^2\kappa)$.
+$e^{-\Omega(\epsilon^2\lambda f)}$ (\Cref{thm.typical}), and is negligible in
+the security parameter $\kappa$ for $\lambda=\Omega(\log^2\kappa)$. We assume
+that some execution is typical against every adversary.
