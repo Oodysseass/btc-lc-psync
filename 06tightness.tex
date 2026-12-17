@@ -1,12 +1,13 @@
 \section{Tightness}
 \label{sec.tightness}
 
-In this section we show that the pruning depth of \Cref{alg.client} is
-optimal, up to small terms, among rules that read only the round and the height. We
-also show that no constant confirmation depth is safe for a client. Both
-results use the private mining attack below. Throughout this section
-$\advr=t/(n-t)>\epsilon$, so the adversary has the largest mining power that
-\Cref{asm.majority} allows. The proofs are in \Cref{appendix.tightness}.
+In this section we show that every safe rule that reads only the round and the
+height prunes at least as much as \Cref{alg.client}, up to a term that is small
+when $f$ and $\epsilon$ are small. We also show that no constant confirmation
+depth is safe for a client. Both results use the private mining attack below.
+Throughout this section $\advr=t/(n-t)>\epsilon$. That is, the public bound
+$\advr$ is tight, and the adversary holds exactly the mining power that $\advr$
+allows. The proofs are in \Cref{appendix.tightness}.
 
 In the attack, the adversary first mines on the public chain for $r_0$ rounds
 and publishes her blocks at once. The honest chain then grows at a rate of
@@ -17,15 +18,15 @@ and sends the result to the client. This is the chain $\ch$ of \Cref{fig.rates}.
     Let $r_0,s\ge1$ be integers and $r=r_0+s$. The strategy $\pipriv$ with parameters
     $r_0$ and $s$ is the following.
     \begin{enumerate}
-        \item In every round of $[1,r_0]$, after the honest validators have
+        \item In every round of $[1,r_0]$, after the honest miners have
             sent their messages, the adversary spends every query on extending
             a longest chain among the genesis chain and the chains sent by any
             party so far, each block extending the one before. She sends every
-            block to all validators at once.
-        \item Let $\ch_0$ be a longest chain adopted by an honest validator at
+            block to all miners at once.
+        \item Let $\ch_0$ be a longest chain adopted by an honest miner at
             round $r_0+1$. In every round of $[r_0+1,r]$ the adversary spends
             every query on extending $\ch_0$, each block extending the one
-            before. She sends nothing to the validators.
+            before. She sends nothing to the miners.
         \item At round $r$ she sends the client the chain $\ch$ formed by
             $\ch_0$ and her blocks of the rounds of $[r_0+1,r]$.
     \end{enumerate}
@@ -37,7 +38,7 @@ and sends the result to the client. This is the chain $\ch$ of \Cref{fig.rates}.
 \begin{lemma}[Private mining]\label{lem.attack}
     Let $r_0,s\ge\lambda$ be integers and $r=r_0+s$, and let $\ch_0$ and $\ch$
     be as in \Cref{def.private}. In a typical execution against $\pipriv$, for
-    every chain $\ch'$ adopted by an honest validator at round $r$ we have
+    every chain $\ch'$ adopted by an honest miner at round $r$ we have
     $\ch\meet\ch'\preceq\ch_0$, and
     \begin{align}
         \len{\ch}-\len{\ch_0} &> (\advr-\epsilon)fs,
@@ -58,7 +59,7 @@ blocks $k$ therefore keeps a private block once $s$ is large enough.
     \Cref{lem.attack}, with $(\advr-\epsilon)fs\ge k$. In a typical execution
     against $\pipriv$, a client that prunes $k$ blocks from the chain $\ch$
     that $\pipriv$ sends it at round $r$ computes a chain that is a prefix of
-    no chain adopted by an honest validator at round $r$.
+    no chain adopted by an honest miner at round $r$.
 \end{corollary}
 
 \paragraph{Lower bound.}
@@ -79,47 +80,65 @@ $\hgt-\maxr fr_0$ blocks.
     Let $\hgt\in\mathbb{N}$ be at most the right-hand side of
     \Cref{eq.attheight}, with $R(r,\hgt)\le\hgt-\maxr fr_0$. In a typical
     execution against $\pipriv^\hgt$, a client running $R$ computes at round
-    $r$ a chain that is a prefix of no chain adopted by an honest validator at
+    $r$ a chain that is a prefix of no chain adopted by an honest miner at
     round $r$.
 \end{theorem}
 
 \paragraph{Comparison with the construction.}
 
-Fix a round $r$ and a height $\hgt$. The adversary chooses $r_0$ and
+Fix a round $r$ and a height $\hgt$. A rule returns the same depth for every
+chain of height $\hgt$ that a client receives at round $r$, so this depth must
+be safe for each of them. One of them is the chain of the private mining
+adversary. She chooses $r_0$ and
 $s=r-r_0$ so that her chain reaches height $\hgt$ with $r_0$ as small as
 possible. Her chain has height about $(1+\advr)fr_0+\advr fs=f(r_0+\advr r)$,
 so $r_0\approx\hgt/f-\advr r$. The bound of \Cref{thm.lower} is then about
 \(\hgt-(1+\advr)fr_0\approx\advr\left((1+\advr)fr-\hgt\right)\), which is
 \Cref{eq.idealdepth}. \Cref{thm.tight} makes this precise: every safe rule and
-\Cref{alg.client} both prune \Cref{eq.idealdepth} blocks, up to a constant
-multiple of an error term $c$. This term is a fraction of order $f+\epsilon$
-of the height $fr$ of an honest chain, plus a number of blocks of order
-$\lambda f$.
+\Cref{alg.client} both prune \Cref{eq.idealdepth} blocks, up to an error that
+is a fraction of order $f+\epsilon$ of the height $fr$ of an honest chain. The
+error is linear in $r$, as \Cref{eq.idealdepth} is, because the bounds on a
+count of blocks over $r$ rounds in a typical execution leave a fraction of
+order $f+\epsilon$ of it open. The chain quality bound of~\cite{gkl24} is
+tight in the same sense~\cite[Theorems~4.11 and~4.13]{gkl24}.
 
 \begin{theorem}[Tightness]\label{thm.tight}
     Let $r$ be a round and $\hgt$ a height with
     $\advr fr+\lambda f\le\hgt\le(1+\advr-2\epsilon)fr-2\lambda f$, and write
-    $c=(f+\epsilon)fr+\lambda f+1$.
+    $I=\advr\left((1+\advr)fr-\hgt\right)$.
     \begin{enumerate}
         \item Let $R$ be a rule such that, in every typical execution, a client
             running $R$ computes at round $r$ a chain that is a prefix of every
-            chain adopted by an honest validator at round $r$. Then
-            $R(r,\hgt)>\advr\left((1+\advr)fr-\hgt\right)-10c$.
-        \item $\prn(r,\hgt)\le\advr\left((1+\advr)fr-\hgt\right)+16c$.
+            chain adopted by an honest miner at round $r$. Then
+            $R(r,\hgt)>I-(3f+10\epsilon)fr-1$.
+        \item $\prn(r,\hgt)\le I+(15f+10\epsilon)fr+4\lambda f+7$.
     \end{enumerate}
 \end{theorem}
 
+So the rule is tight in the following sense: at every round and height in this
+range, \Cref{alg.client} prunes fewer than $(18f+20\epsilon)fr+4\lambda f+8$
+blocks more than any safe rule.
+
 \paragraph{Honest chains.}
 
-When the adversary does not mine, a chain adopted by an honest validator at
+When the adversary does not mine, a chain adopted by an honest miner at
 round $r$ has height about $fr$, and \Cref{eq.idealdepth} is then
 $\advr^2fr$. A rule prunes the same number of blocks from this chain as from
-the chain of the same height sent by $\pipriv^\hgt$. Hence every safe rule
-prunes at least about a $\advr^2$ fraction of an honest chain, which is what
-\Cref{alg.client} prunes. A transaction that enters the honest chain at round
+the chain of the same height sent by $\pipriv^\hgt$. Hence, when $fr$ is in
+the range of \Cref{thm.tight}, every safe rule prunes more than a
+$\advr^2-3f-10\epsilon$ fraction of such a chain, less one block, and
+\Cref{alg.client} prunes at most a $\advr^2+15f+10\epsilon$ fraction, plus
+$4\lambda f+7$ blocks. The bounds determine the fraction $\advr^2$ only when it
+is large compared with $f+\epsilon$. A transaction that enters the honest chain at round
 $r'$ lies at height about $fr'$. At round $r$ a safe rule keeps a chain of
 height at most about $(1-\advr^2)fr$, so it confirms the transaction only
 after about $\advr^2r'/(1-\advr^2)$ rounds, as \Cref{alg.client} does
-(\Cref{sec.liveness}). Our results do not cover rules that
-also read timestamps, the target or the contents of blocks, since these are
-outside the model of \Cref{sec.model}.
+(\Cref{sec.liveness}).
+
+\paragraph{Scope.}
+
+The lower bound covers rules that are a function of the round and of the
+height of one received chain. It does not cover rules that also read
+timestamps, the target or the contents of blocks, which are outside the model
+of \Cref{sec.model}, nor clients that start from trusted state, such as a
+checkpoint (\Cref{sec.discussion}).

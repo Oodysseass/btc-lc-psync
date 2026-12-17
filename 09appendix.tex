@@ -5,8 +5,8 @@ This appendix collects the parts of the model that only the proofs use.
 
 \subsection{Random variables}
 
-Fix a round $r$. Let $X_r=1$ if some honest validator computes a block at round
-$r$, and $X_r=0$ otherwise. Let $Y_r=1$ if exactly one honest validator computes
+Fix a round $r$. Let $X_r=1$ if some honest miner computes a block at round
+$r$, and $X_r=0$ otherwise. Let $Y_r=1$ if exactly one honest miner computes
 a block at round $r$, and $Y_r=0$ otherwise. Let $Z_r$ be the number of
 successful adversarial queries at round $r$. The adversary makes all her $tq$
 queries (\Cref{sec.model}), so $Z_r$ is the number of successes among $tq$
@@ -19,7 +19,7 @@ contributes nothing at that index. So $f=\mathbb{E}[X_r]$ is the parameter of
 \begin{equation}\label{eq.rates}
     (1-f)\,pq(n-t) < f < pq(n-t) .
 \end{equation}
-Let $W_r=X_r-Y_r$, which is $1$ if two or more honest validators compute a block
+Let $W_r=X_r-Y_r$, which is $1$ if two or more honest miners compute a block
 at round $r$ and $0$ otherwise. So $f_2=\mathbb{E}[W_r]$. For a set of rounds
 $S$ let $W(S)=\sum_{r\in S}W_r=X(S)-Y(S)$, with $W_0=0$.
 
@@ -120,13 +120,13 @@ Two facts about the block tree follow from the protocol and from
 \begin{lemma}[Membership]\label{lem.membership}
     In a typical execution, for every round $r$, every valid chain that a
     client receives at round $r$ is in $\bt_r$, and every chain adopted by an
-    honest validator at round $r$ is in $\bt_{r-1}$.
+    honest miner at round $r$ is in $\bt_{r-1}$.
 \end{lemma}
 
 \begin{lemma}[Fork choice]\label{lem.fork}
     Let $B$ be an honest block at height $i$, computed at round $r$. Then some
-    honest validator has a chain of length greater than $i$ at round $r+1$.
-    Every honest validator adopts a chain of length greater than $i$ at every
+    honest miner has a chain of length greater than $i$ at round $r+1$.
+    Every honest miner adopts a chain of length greater than $i$ at every
     round $r'>r$.
 \end{lemma}
 
@@ -135,25 +135,25 @@ Two facts about the block tree follow from the protocol and from
     verification query to $H$. No guess occurs (\Cref{def.typical}), so a
     computation query for the block came first, and the block was computed in a
     round of $[0,r]$. For the second claim, let $B$ be a
-    block of a chain adopted by an honest validator at round $r$, other than the
-    genesis block. If the validator received $B$, it received it at a round at
+    block of a chain adopted by an honest miner at round $r$, other than the
+    genesis block. If the miner received $B$, it received it at a round at
     most $r$, so $B$ was sent, and hence computed, at a round at most $r-1$.
-    Otherwise the validator computed $B$ itself, at a round at most $r-1$,
-    because a validator adopts before it queries the oracle. So every block of
+    Otherwise the miner computed $B$ itself, at a round at most $r-1$,
+    because a miner adopts before it queries the oracle. So every block of
     the chain is in $\bt_{r-1}$.
 \end{proofof}
 
 \begin{proofof}{\Cref{lem.fork}}
-    If $B$ is the genesis block, then $i=r=0$, every validator has a chain of
+    If $B$ is the genesis block, then $i=r=0$, every miner has a chain of
     length $1$ at round $1$, and every chain has length at least $1$. Otherwise
-    the honest validator that computed $B$ appended $B$ at round $r$ to the
+    the honest miner that computed $B$ appended $B$ at round $r$ to the
     chain it adopted at round $r$, made the result its local chain, and sent it.
-    The result has length $i+1$, so that validator has a chain of length
-    greater than $i$ at round $r+1$. Every honest validator receives the
+    The result has length $i+1$, so that miner has a chain of length
+    greater than $i$ at round $r+1$. Every honest miner receives the
     result at the beginning of round $r+1$, so it is an argument of
     $\fn{maxvalid}$. Hence the chain adopted at round $r+1$ has length greater
     than $i$. We claim that the same holds at every round $r'>r+1$. The chain a
-    validator has at round $r'$ is the chain it adopted at round $r'-1$,
+    miner has at round $r'$ is the chain it adopted at round $r'-1$,
     possibly extended by one block. By induction on $r'$ it has length greater
     than $i$. The chain adopted at round $r'$ is at least as long.
 \end{proofof}
@@ -164,19 +164,19 @@ We restate the following facts from~\cite{gkl24} without proof.
 
 \begin{lemma}[{Pairing Lemma, \cite[Lemma 4.1]{gkl24}}]\label{lem.unique}
     Let $B$ be the block at height $i$ of a chain $\ch$, computed by an honest
-    validator in a convergence opportunity. Then the block at height $i$ of
+    miner in a convergence opportunity. Then the block at height $i$ of
     any chain is either $B$ or adversarial.
 \end{lemma}
 
 \begin{lemma}[{Chain Growth Lemma, \cite[Lemma 4.2]{gkl24}}]\label{lem.growth}
-    If at round $r$ an honest validator has a chain of length $m$, then at
-    every round $r'\ge r$ every honest validator adopts a chain of length at
+    If at round $r$ an honest miner has a chain of length $m$, then at
+    every round $r'\ge r$ every honest miner adopts a chain of length at
     least $m+X([r,r'-1])$.
 \end{lemma}
 
 \begin{lemma}[{Common Prefix Theorem, \cite[Theorem 4.10]{gkl24}}]\label{lem.commonprefix}
     In a typical execution, let $\ch_1$ and $\ch_2$ be chains adopted by honest
-    validators at rounds $r_1$ and $r_2$ with $r_1\le r_2$. Then, for every
+    miners at rounds $r_1$ and $r_2$ with $r_1\le r_2$. Then, for every
     $k\ge2\lambda f$, $\prune{\ch_1}{k}\preceq\ch_2$.
 \end{lemma}
 
@@ -185,21 +185,21 @@ We restate the following facts from~\cite{gkl24} without proof.
     have been computed in more than $k/(2f)$ consecutive rounds.
 \end{lemma}
 
-\begin{lemma}[{Ledger liveness of the validators, after \cite[Lemma~6.3]{gkl24}}]\label{lem.gklliveness}
+\begin{lemma}[{Ledger liveness of the miners, after \cite[Lemma~6.3]{gkl24}}]\label{lem.gklliveness}
     In a typical execution, let $r$ be a round, let
-    $u_V=\lceil2\lceil k_0\rceil/((1-\epsilon)f)\rceil$, and let an honest
-    transaction be given as input to every honest validator at every round from
-    $r$ on. Then, for every round $r_1\ge r+u_V$ and every chain $\ch$ adopted
-    by an honest validator at round $r_1$, the transaction is in
+    $u_M=\lceil2\lceil k_0\rceil/((1-\epsilon)f)\rceil$, and let an honest
+    transaction be given as input to every honest miner at every round from
+    $r$ on. Then, for every round $r_1\ge r+u_M$ and every chain $\ch$ adopted
+    by an honest miner at round $r_1$, the transaction is in
     $\prune{\ch}{k_0}$.
 \end{lemma}
 
 \cite[Lemma~6.3]{gkl24} states this at depth $\lceil2\lambda f\rceil$, with
 $\lceil4\lambda/(1-\epsilon)\rceil$ rounds. Its proof uses chain growth and
 chain quality over $\lceil2\lambda f\rceil$ consecutive blocks. Both apply at
-depth $\lceil k_0\rceil\ge2\lambda f$, so the proof goes through with $u_V$ as
+depth $\lceil k_0\rceil\ge2\lambda f$, so the proof goes through with $u_M$ as
 above. \Cref{lem.commonprefix,lem.growth} carry the conclusion from round
-$r+u_V$ to every later round.
+$r+u_M$ to every later round.
 
 \section{Proofs for security}
 \label{appendix.analysis}
@@ -217,9 +217,9 @@ more constant,
 
 Over a long enough window of rounds, a chain gains at most about $\advrone f$
 blocks per round above its fork point with an honest chain, and the honest
-validators extend their chain by at least $(1-\epsilon)f$ blocks per round. So
+miners extend their chain by at least $(1-\epsilon)f$ blocks per round. So
 $\advrtwo$ is the number of blocks such a fork gains for every block the honest
-validators add. It tends to $\advr$ as $f$ and $\epsilon$ tend to $0$. The
+miners add. It tends to $\advr$ as $f$ and $\epsilon$ tend to $0$. The
 first lemma uses honest majority to show that it stays below $1$.
 
 \begin{lemma}\label{lem.rho}
@@ -242,7 +242,7 @@ first lemma uses honest majority to show that it stays below $1$.
 \end{proofof}
 
 The second lemma says that a chain holds at most one honest block from any
-single round. An honest validator mines on a chain it adopted at the start of
+single round. An honest miner mines on a chain it adopted at the start of
 the round, and every block of that chain was mined in an earlier round.
 
 \begin{lemma}\label{lem.honestone}
@@ -253,7 +253,7 @@ the round, and every block of that chain was mined in an earlier round.
 \begin{proofof}{\Cref{lem.honestone}}
     Suppose towards a contradiction that $\ch[i]$ and $\ch[i']$ with $i<i'$ are
     both honest and both computed at round $r$. Only the genesis block was
-    computed at round $0$, so $r\ge1$. The honest validator that computed
+    computed at round $0$, so $r\ge1$. The honest miner that computed
     $\ch[i']$ extended at round $r$ the chain it adopted at round $r$. A block
     determines all of its ancestors, so that chain is $\ch[{:}i']$, and it
     contains $\ch[i]$. From \Cref{lem.membership}, $\ch[{:}i']\in\bt_{r-1}$,
@@ -275,9 +275,9 @@ The growth bounds of \Cref{lem.length} follow from
             (1+\epsilon)fr'+\left(\frac{\advr}{1-f}+\epsilon\right)fr' = \maxr f r',
     \]
     where the last equality uses $\frac{\advr}{1-f}=\advr+\frac{\advr f}{1-f}$.
-    This proves the first item. For the second, every honest validator has a
+    This proves the first item. For the second, every honest miner has a
     chain of length $1$ at round $1$. From \Cref{lem.growth}, every honest
-    validator adopts at round $r$ a chain of length at least $1+X([1,r-1])$.
+    miner adopts at round $r$ a chain of length at least $1+X([1,r-1])$.
     Since $r-1\ge\lambda$, \Cref{def.typical} gives $X([1,r-1])>(1-\epsilon)f(r-1)$,
     and hence $\len{\ch}-1>(1-\epsilon)f(r-1)$.
 \end{proofof}
@@ -285,22 +285,22 @@ The growth bounds of \Cref{lem.length} follow from
 \subsection{Counting}
 
 Fix a round $r$, a chain $\ch\in\bt_r$, and a chain $\ch'$ that an honest
-validator adopts at round $r$. As in \Cref{sec.construction}, their fork point
+miner adopts at round $r$. As in \Cref{sec.construction}, their fork point
 is the last honest block of $\ch\meet\ch'$. The next lemma counts the blocks of
-each chain above the fork point. The honest validators kept extending $\ch'$
+each chain above the fork point. The honest miners kept extending $\ch'$
 after the fork point was mined, so $\ch'$ gained at least one block in every
 successful round. Each block of $\ch$ above the fork point is of one of three
 kinds: either (a) it is adversarial, or (b) it is an honest block mined in a
 convergence opportunity, and then the block of $\ch'$ at the same height is
-adversarial by \Cref{lem.unique}, so it can be charged to that block, or (c) it
+adversarial by \Cref{lem.unique}, so it can be matched with that block, or (c) it
 is an honest block mined at round $r$, or in a round in which two or more honest
-validators found a block. So $\ch$ gained at most as many blocks as the
-adversary mined, plus one for each round in which two or more honest validators
+miners found a block. So $\ch$ gained at most as many blocks as the
+adversary mined, plus one for each round in which two or more honest miners
 found a block, plus one for round $r$.
 
 \begin{lemma}[Counting]\label{lem.count}
     In a typical execution, let $r$ be a round, let $\ch\in\bt_r$, and let
-    $\ch'$ be a chain adopted by an honest validator at round $r$. Let $\bst$ be
+    $\ch'$ be a chain adopted by an honest miner at round $r$. Let $\bst$ be
     the fork point of $\ch$ and $\ch'$, that is, the last honest block of
     $\ch\meet\ch'$. Let $\pos$ be its height, so that
     $\bst=\ch[\pos]=\ch'[\pos]$, and let $\rst$ be the round in which it was
@@ -325,10 +325,10 @@ found a block, plus one for round $r$.
     in a round of $[\rst,r]=S'$, which is the first item.
 
     For the second item, $\bst$ is honest, at height $\pos$, and was computed
-    at round $\rst$. From \Cref{lem.fork}, some honest validator has a chain of
+    at round $\rst$. From \Cref{lem.fork}, some honest miner has a chain of
     length at least $\pos+1$ at round $\rst+1$. Since $\rst+1\le r$,
     \Cref{lem.growth} from round $\rst+1$ to round $r$ gives that every honest
-    validator adopts at round $r$ a chain of length at least
+    miner adopts at round $r$ a chain of length at least
     $\pos+1+X([\rst+1,r-1])=\pos+1+X(S)$. In particular
     $\len{\ch'[\pos+1{:}]}=\len{\ch'}-\pos-1\ge X(S)$.
 
@@ -354,7 +354,7 @@ found a block, plus one for round $r$.
     adversarial $\ch[i]$ is mapped to itself. It was computed in a round of $S'$
     by the first item. An honest $\ch[i]$ computed in a convergence
     opportunity $r'\in S$ is mapped to $\ch'[i]$. We check that $\ch'[i]$ is such
-    a block. The honest validator that computed $\ch[i]$ sent a chain of length
+    a block. The honest miner that computed $\ch[i]$ sent a chain of length
     $i+1$ at round $r'\le r-1$, so from \Cref{lem.fork} $\len{\ch'}>i$ and
     $\ch'[i]$ exists. Since $i>\pos$ and $\ch[i]$ is honest, $\ch'[i]\ne\ch[i]$
     by the maximality of $\pos$, so $\ch'[i]$ is adversarial by
@@ -374,7 +374,7 @@ The first step compares $\ch$ with $\ch'$ directly. Let $d$ be the number of
 blocks of $\ch$ above their fork point. Every block of $\ch$ that is not on
 $\ch'$ is among them, so it is enough to bound $d$. Above the fork point,
 $\ch'$ has $d$ blocks plus the amount by which it is longer than $\ch$. The
-honest validators mined these in successful rounds, and over the same rounds
+honest miners mined these in successful rounds, and over the same rounds
 the fork gained at most about $\advrtwo$ blocks for each of them. So $d$ is at
 most about $\advrtwo$ times the sum of $d$ and the difference in length.
 Rearranging, $\ch$ has about $\advrtwo/(1-\advrtwo)$ blocks off $\ch'$ for
@@ -382,7 +382,7 @@ every block by which it is shorter, plus a constant.
 
 \begin{lemma}[Prefix agreement]\label{lem.prefix}
     In a typical execution, for every round $r$, every chain $\ch\in\bt_r$ and
-    every chain $\ch'$ adopted by an honest validator at round $r$,
+    every chain $\ch'$ adopted by an honest miner at round $r$,
     \[
         \len{\ch\meet\ch'} > \len{\ch} - \max\left\{k_0,\
         \frac{\advrtwo\left(\len{\ch'}-\len{\ch}\right)+2f+1}{1-\advrtwo}\right\}.
@@ -435,7 +435,7 @@ each.
 
 \begin{lemma}[Round form]\label{lem.round}
     In a typical execution, for every round $r$, every chain $\ch\in\bt_r$ and
-    every chain $\ch'$ adopted by an honest validator at round $r$,
+    every chain $\ch'$ adopted by an honest miner at round $r$,
     \[
         \len{\ch\meet\ch'} > \len{\ch} - \max\left\{k_0,\
         \frac{\advrone\left[\maxr f(r+\lambda)-\len{\ch}+1\right]+\maxr(2f+1)}{1-\ftwo/f}\right\}.
@@ -473,10 +473,10 @@ each.
 
 The maximum in \Cref{lem.round} is the pruning depth $\prn(r,\len{\ch}-1)$ of
 \Cref{eq.depth}. So the chain the client computes from $\ch$ is a prefix of
-every chain that an honest validator adopts at the round of receipt. For later
+every chain that an honest miner adopts at the round of receipt. For later
 rounds, \Cref{sec.analysis} splits into two cases. The first uses the common
 prefix property (\Cref{lem.commonprefix}). The second needs the same property
-for a chain that no honest validator holds, and the next lemma repeats the proof
+for a chain that no honest miner holds, and the next lemma repeats the proof
 of~\cite[Theorem 4.10]{gkl24} for such a chain.
 
 The proof rests on a statement about a single round~\cite[Lemma
@@ -487,7 +487,7 @@ the standing assumption on $\lambda$ reads
 $\lambda\ge\frac{2f+1}{2f(1-\advrtwo)}-2$. Then
 $k_0=2(\lambda+2)f\ge(2f+1)/(1-\advrtwo)$, and \Cref{lem.prefix} gives, for
 every round $r$, every chain $\ch_1\in\bt_r$ and every chain $\ch_2$ adopted
-by an honest validator at round $r$ with $\len{\ch_1}\ge\len{\ch_2}$,
+by an honest miner at round $r$ with $\len{\ch_1}\ge\len{\ch_2}$,
 \begin{equation}\label{eq.longer}
     \len{\ch_1\meet\ch_2} > \len{\ch_1}-k_0 .
 \end{equation}
@@ -497,9 +497,9 @@ do.
 
 \begin{lemma}[Long chains]\label{lem.persist}
     In a typical execution, let $r$ be a round, and let $\ch\in\bt_r$ be at
-    least as long as every chain adopted by an honest validator at round $r$.
+    least as long as every chain adopted by an honest miner at round $r$.
     Then, for every round $r'\ge r$ and every chain $\ch'$ adopted by an
-    honest validator at round $r'$, $\prune{\ch}{k_0}\preceq\ch'$.
+    honest miner at round $r'$, $\prune{\ch}{k_0}\preceq\ch'$.
 \end{lemma}
 
 \begin{proofof}{\Cref{lem.persist}}
@@ -516,11 +516,11 @@ do.
     $\prune{\ch}{k}\preceq\ch'$.
 
     For later rounds we follow the proof of~\cite[Theorem 4.10]{gkl24}.
-    Suppose, towards a contradiction, that the claim fails. Let $r_B>r$ be the first round at which an honest validator
-    $V$ adopts a chain $\ch_B$ with $\prune{\ch}{k}\not\preceq\ch_B$, and let
-    $\ch_A$ be the chain $V$ adopted at round $r_B-1$. Then
+    Suppose, towards a contradiction, that the claim fails. Let $r_B>r$ be the first round at which an honest miner
+    $M$ adopts a chain $\ch_B$ with $\prune{\ch}{k}\not\preceq\ch_B$, and let
+    $\ch_A$ be the chain $M$ adopted at round $r_B-1$. Then
     $\prune{\ch}{k}\preceq\ch_A$: by the case $r'=r$ if $r_B-1=r$, by the choice
-    of $r_B$ otherwise. At round $r_B$ the chain $V$ has is $\ch_A$ extended by at
+    of $r_B$ otherwise. At round $r_B$ the chain $M$ has is $\ch_A$ extended by at
     most one block. It contains $\prune{\ch}{k}$, so it differs from $\ch_B$,
     and since $\fn{maxvalid}$ returns a longest argument,
     $\len{\ch_B}\ge\len{\ch_A}$.
@@ -550,7 +550,7 @@ do.
     $\len{\prune{\ch}{k}}=\len{\ch}-k\le\len{\ch}-\lceil k_0\rceil$, since
     $\prn(r,\hgt)\ge k_0$.
 
-    Suppose first that some chain $\ch_1$ adopted by an honest validator at
+    Suppose first that some chain $\ch_1$ adopted by an honest miner at
     round $r$ is longer than $\ch$. \Cref{lem.round} gives
     $\len{\ch\meet\ch_1}>\len{\ch}-\prn(r,\hgt)\ge\len{\prune{\ch}{k}}$, and
     both $\prune{\ch}{k}$ and $\ch\meet\ch_1$ are prefixes of $\ch$, so
@@ -558,10 +558,10 @@ do.
     $\len{\prune{\ch}{k}}\le\len{\ch}-\lceil k_0\rceil<\len{\ch_1}-\lceil k_0\rceil$,
     so $\prune{\ch}{k}\preceq\prune{\ch_1}{k_0}$. Since $k_0\ge2\lambda f$,
     \Cref{lem.commonprefix} gives $\prune{\ch_1}{k_0}\preceq\ch'$ for every
-    chain $\ch'$ adopted by an honest validator at any round $r'\ge r$.
+    chain $\ch'$ adopted by an honest miner at any round $r'\ge r$.
 
     Otherwise $\ch$ is at least as long as every chain adopted by an honest
-    validator at round $r$. Since $\prn(r,\hgt)\ge k_0$, we have
+    miner at round $r$. Since $\prn(r,\hgt)\ge k_0$, we have
     $\prune{\ch}{k}\preceq\prune{\ch}{k_0}$, and \Cref{lem.persist} gives
     $\prune{\ch}{k_0}\preceq\ch'$. In this case \Cref{lem.round} is not
     needed: the floor $k_0$ alone makes the client safe.
@@ -569,7 +569,7 @@ do.
 
 \begin{proofof}{\Cref{cor.consistency}}
     Exchanging the two clients if needed, assume $r_1\le r_2$. Since $t<n$, some
-    validator is honest, and it adopts a chain $\ch'$ at round $r_2$.
+    miner is honest, and it adopts a chain $\ch'$ at round $r_2$.
     \Cref{thm.safety}, applied to each client with $r'=r_2$, gives
     $\ch_1\preceq\ch'$ and $\ch_2\preceq\ch'$. Two prefixes of one chain are
     prefixes of one another. So the chains a single client computes are pairwise
@@ -599,11 +599,11 @@ client prunes.
     $\advrone<1$. \Cref{asm.majority} gives $f<1/3$ and $\epsilon<1/3$, so
     $1-\epsilon>2/3$, and $\lambda\ge2/f$ gives $\lambda\ge6$.
 
-    Let $r_1=r+u_V$, with $u_V$ as in \Cref{lem.gklliveness}, and let $\ch_1$
-    be a chain adopted by an honest validator at round $r_1$. By
+    Let $r_1=r+u_M$, with $u_M$ as in \Cref{lem.gklliveness}, and let $\ch_1$
+    be a chain adopted by an honest miner at round $r_1$. By
     \Cref{lem.gklliveness}, the transaction is in $\prune{\ch_1}{k_0}$. Let
     $\ch$ be the $D$-stale chain the client receives at round $r'$, adopted
-    by an honest validator at round $r''=r'-D$, and let $\hgt$ be its height.
+    by an honest miner at round $r''=r'-D$, and let $\hgt$ be its height.
     Write $k=\lceil\prn(r',\hgt)\rceil$, so that the client computes
     $\prune{\ch}{k}$ from $\ch$. We show that
     $\prune{\ch_1}{k_0}\preceq\prune{\ch}{k}$. Then $\prune{\ch}{k}$ contains
@@ -615,7 +615,7 @@ client prunes.
     First, $r'$ is large enough. Since $\lceil k_0\rceil\le2(\lambda+2)f+1$ and
     $2/f\le\lambda$,
     \[
-        u_V\ \le\ \frac{5\lambda+8}{1-\epsilon}+1\ <\ \frac{3}{2}(5\lambda+8)+1\ \le\ 10\lambda .
+        u_M\ \le\ \frac{5\lambda+8}{1-\epsilon}+1\ <\ \frac{3}{2}(5\lambda+8)+1\ \le\ 10\lambda .
     \]
     Since $\maxr>1$, we have $1-\advrone/\maxr\ge1-\advrone\ge\theta$. With
     $\theta\le1$ and \Cref{eq.u}, the choice $r'\ge r+u(r,D)$ gives
@@ -623,10 +623,10 @@ client prunes.
         r''=r'-D\ \ge\ \frac{(1-\advrone/\maxr)\,r}{\theta}+\frac{D+13\lambda}{\theta}-D
         \ \ge\ r+13\lambda\ \ge\ r_1+3\lambda .
     \]
-    Also $r_1\ge u_V\ge2k_0/f>\lambda$. So $r_1>\lambda$, $r''>r_1$, and the set
+    Also $r_1\ge u_M\ge2k_0/f>\lambda$. So $r_1>\lambda$, $r''>r_1$, and the set
     $S=[r_1+1,r''-1]$ has at least $\lambda$ rounds.
 
-    Next, we compare the lengths of $\ch$ and $\ch_1$. The honest validator
+    Next, we compare the lengths of $\ch$ and $\ch_1$. The honest miner
     that adopted $\ch_1$ at round $r_1$ has at round $r_1+1$ a chain at least as
     long as $\ch_1$. Since $r''\ge r_1+1$, \Cref{lem.growth,def.typical} give
     the first of the following bounds, and \Cref{lem.length} gives the second,
@@ -663,10 +663,10 @@ client prunes.
     Since $1-\epsilon\le1$, $\advrone/\maxr<1$, $\advrone<1$ and $2/f\le\lambda$,
     the right-hand side is at most
     \[
-        \Big(1-\frac{\advrone}{\maxr}\Big)(r+u_V)+D+2\lambda+4
+        \Big(1-\frac{\advrone}{\maxr}\Big)(r+u_M)+D+2\lambda+4
         \ \le\ \Big(1-\frac{\advrone}{\maxr}\Big)r+D+13\lambda ,
     \]
-    where the last step uses $u_V\le10\lambda$ and $4\le\lambda$. By
+    where the last step uses $u_M\le10\lambda$ and $4\le\lambda$. By
     \Cref{eq.u}, the right-hand side is $\theta\,(r+u(r,D))$, which is at most
     $\theta r'$.
 
@@ -677,7 +677,7 @@ client prunes.
 \end{proofof}
 
 \begin{proofof}{\Cref{cor.ledgerliveness}}
-    Let an honest transaction $\tx$ be given as input to every honest validator
+    Let an honest transaction $\tx$ be given as input to every honest miner
     at every round from $r$ on, let $P$ be a client, and let
     $r'=\lceil r+u(r,D)\rceil$. Since $1-\epsilon-\advrone<1$, we have
     $r+u(r,D)>D$, so $P$ receives a $D$-stale chain at round $r'$. By
@@ -704,16 +704,16 @@ already allows this.
     every typical one.
 
     First, $\ell_0=1+X(S_1)+Z(S_1)$. We show by induction on $r'\in[1,r_0+1]$ that
-    every honest validator adopts at round $r'$ a chain of length
+    every honest miner adopts at round $r'$ a chain of length
     $L_{r'}=1+X([1,r'-1])+Z([1,r'-1])$, and that the longest chain among the
     genesis chain and the chains sent by round $r'-1$ has length $L_{r'}$.
     Both hold at round $1$. Assume both at a round $r'\le r_0$. Honest
-    validators send at round $r'$ chains of length at most $L_{r'}+X_{r'}$,
+    miners send at round $r'$ chains of length at most $L_{r'}+X_{r'}$,
     and one of length $L_{r'}+1$ if $X_{r'}=1$. So, before the adversary acts,
     the longest chain among the genesis chain and the chains sent at rounds up
     to $r'$ has length $L_{r'}+X_{r'}$. The adversary extends it by $Z_{r'}$
     blocks and sends the result, of length $L_{r'+1}$. At round $r'+1$ every
-    honest validator receives it, and the chain it has is at most
+    honest miner receives it, and the chain it has is at most
     $L_{r'}+X_{r'}$ long, so it adopts a chain of length $L_{r'+1}$. The case
     $r'=r_0+1$ is the claim.
 
@@ -722,7 +722,7 @@ already allows this.
     before.
 
     Third, $\ch\meet\ch'\preceq\ch_0$ for every chain $\ch'$ adopted by an
-    honest validator at round $r$. The blocks the adversary computes in the
+    honest miner at round $r$. The blocks the adversary computes in the
     rounds of $S_2$ go to the client only, and a typical execution has no
     copies, so none lies on $\ch'$. The other blocks of $\ch$ are those of
     $\ch_0$.
@@ -737,7 +737,7 @@ already allows this.
 
 \begin{proofof}{\Cref{cor.constant}}
     Consider a typical execution, and let $\ch'$ be a chain adopted by an
-    honest validator at round $r$. By \Cref{eq.attfork} and the bound on $k$,
+    honest miner at round $r$. By \Cref{eq.attfork} and the bound on $k$,
     $\len{\ch}-\len{\ch_0}>(\advr-\epsilon)fs\ge k$. So $\prune{\ch}{k}$
     has length $\len{\ch}-k>\len{\ch_0}$. Suppose that $\prune{\ch}{k}$ is a
     prefix of $\ch'$. It is also a prefix of $\ch$, so it is a prefix of
@@ -750,7 +750,7 @@ already allows this.
     chain that the client receives at round $r$ differs. Clients send nothing,
     so \Cref{lem.attack} applies to the chain $\ch$ that the adversary forms
     at round $r$. Consider a typical execution, and let $\ch'$ be a chain
-    adopted by an honest validator at round $r$. We show in
+    adopted by an honest miner at round $r$. We show in
     three steps that the chain the client computes at round $r$ is not a
     prefix of $\ch'$.
 
@@ -758,7 +758,7 @@ already allows this.
     \Cref{eq.attheight} and the bound on $\hgt$, $\ch$ has height greater than
     $\hgt$. So the adversary sends $\ch_\hgt=\ch[{:}\hgt+1]$.
 
-    Second, $\ch_0$ is short. It was adopted by an honest validator at round
+    Second, $\ch_0$ is short. It was adopted by an honest miner at round
     $r_0+1$, so $\ch_0\in\bt_{r_0}$ by \Cref{lem.membership}. The execution is
     typical and $r_0\ge\lambda$, so $\len{\ch_0}-1<\maxr fr_0$ by
     \Cref{lem.length}.
@@ -802,7 +802,7 @@ already allows this.
     \]
     So \Cref{thm.lower} applies. Consider a typical execution against
     $\pipriv^\hgt$. By the hypothesis on $R$, a client running $R$ computes at
-    round $r$ a prefix of every chain adopted by an honest validator. By
+    round $r$ a prefix of every chain adopted by an honest miner. By
     \Cref{thm.lower}, this cannot happen if $R(r,\hgt)\le\hgt-\maxr fr_0$. So
     $R(r,\hgt)>\hgt-\maxr fr_0$. Write
     $\beta=\maxr/(1-\epsilon)-(1+\advr)$. Since
@@ -824,12 +824,12 @@ already allows this.
     \]
     Second, $\epsilon(1+\advr)fr\le2\epsilon fr$. Third, $\maxr f<1$. Hence
     \[
-        R(r,\hgt)\ >\ I-(10\epsilon+3f)fr-1\ \ge\ I-10c .
+        R(r,\hgt)\ >\ I-(3f+10\epsilon)fr-1 .
     \]
 
-    For the second item, if $\prn(r,\hgt)=k_0$, then
+    For the second item, if $\prn(r,\hgt)=k_0$, then, since $I\ge0$,
     \[
-        \prn(r,\hgt)=2(\lambda+2)f\ \le\ 2\lambda f+2\ \le\ I+2c .
+        \prn(r,\hgt)=2(\lambda+2)f\ \le\ 2\lambda f+2\ \le\ I+4\lambda f+7 .
     \]
     Otherwise, write $g=\ftwo/f=f/(2(1-f)^2)$. Since $f<1/3$,
     \[
@@ -861,8 +861,10 @@ already allows this.
         (1-g)\prn(r,\hgt)-I\ \le\ \Big(\frac{27}{4}f+6\epsilon\Big)fr+2\lambda f+4 .
     \]
     Finally, $gI\le\frac{9}{8}f\cdot2fr$, so
-    \[
-        \prn(r,\hgt)-I=\frac{(1-g)\prn(r,\hgt)-I+gI}{1-g}
-        \ \le\ \frac{8}{5}\Big((9f+6\epsilon)fr+2\lambda f+4\Big)\ \le\ 16c .
-    \]
+    \begin{align*}
+        \prn(r,\hgt)-I
+        &=\frac{(1-g)\prn(r,\hgt)-I+gI}{1-g}
+        \ \le\ \frac{8}{5}\Big((9f+6\epsilon)fr+2\lambda f+4\Big)\\
+        &\le\ (15f+10\epsilon)fr+4\lambda f+7 .
+    \end{align*}
 \end{proofof}

@@ -2,22 +2,25 @@
 \label{sec.analysis}
 
 We now show that the client is safe and live. Throughout, the execution is
-typical, \Cref{asm.majority} holds, and
-$\lambda\ge\frac{(2f+1)(1-\epsilon)}{2f(1-\epsilon-\advrone)}-2$, a bound of the
-same order as $\lambda\ge2/f$ that the proof of safety needs. The proofs are in
+typical, \Cref{asm.majority} holds, and, in addition to $\lambda\ge2/f$,
+$\lambda\ge\frac{(2f+1)(1-\epsilon)}{2f(1-\epsilon-\advrone)}-2$. The proof of
+safety needs this second bound. When $1-\advr$ is large compared with $f$ and
+$\epsilon$, it is about $1/(2f(1-\advr))$, so it is the stronger of the two
+only for $\advr$ above about $3/4$. The proofs are in
 \Cref{appendix.analysis}.
 
 The proofs make the argument of \Cref{sec.construction} exact. They count the
 blocks of a received chain above its fork point with an honest chain, and
-charge each of them to an adversarial block, or to a round in which two or more
-honest validators compute a block. For the round of receipt, this bounds the number of
+match each of them with an adversarial block, or with a round in which two or
+more
+honest miners compute a block. For the round of receipt, this bounds the number of
 blocks of the received chain that are on a private fork, off the honest chain.
 Later rounds split into two cases. If the received chain is shorter than some
 honest chain, what the client keeps lies at least $k_0$ blocks deep in that
 honest chain, and the common prefix property of~\cite{gkl24} keeps it there. If
 the received chain is at least as long as every honest chain, the client is in
-the position of a validator that receives the longest chain in the network, and
-pruning $k_0$ blocks is enough, as it is for the validator.
+the position of a miner that receives the longest chain in the network, and
+pruning $k_0$ blocks is enough, as it is for the miner.
 
 \subsection{Safety}
 \label{sec.safety}
@@ -26,7 +29,7 @@ pruning $k_0$ blocks is enough, as it is for the validator.
     In a typical execution, let a client running \Cref{alg.client} receive a
     valid chain $\ch$ of height $\hgt$ at round $r$, and compute from it the
     chain $\prune{\ch}{\prn(r,\hgt)}$. Then, for every round $r'\ge r$ and
-    every chain $\ch'$ adopted by an honest validator at round $r'$,
+    every chain $\ch'$ adopted by an honest miner at round $r'$,
     $\prune{\ch}{\prn(r,\hgt)}\preceq\ch'$.
 \end{theorem}
 
@@ -39,7 +42,7 @@ to any number of clients.
     $\ch_1$ and $\ch_2$ be the chains they compute from them. Then
     $\ch_1\preceq\ch_2$ or $\ch_2\preceq\ch_1$. In particular, the output of a
     client is well defined, it never shrinks, and it is a prefix of every chain
-    adopted by an honest validator at every round from the receipt that produced
+    adopted by an honest miner at every round from the receipt that produced
     it onwards.
 \end{corollary}
 
@@ -60,7 +63,7 @@ that are prefixes of one another are prefixes of one another.
 Liveness needs a chain to arrive. The adversary controls the link of the client.
 If she never delivers an honest chain, the client confirms nothing.
 When an honest chain does arrive, even a stale one, the client confirms every
-transaction that the honest validators have had long enough. The next theorem
+transaction that the honest miners have had long enough. The next theorem
 says how long is long enough. For a round $r$ and an integer $D\ge0$, let
 \begin{equation}\label{eq.u}
     u(r,D)=\frac{(1-\advrone/\maxr)\,r+D+13\lambda}{1-\epsilon-\advrone}-r .
@@ -68,7 +71,7 @@ says how long is long enough. For a round $r$ and an integer $D\ge0$, let
 
 \begin{theorem}[Liveness]\label{thm.liveness}
     In a typical execution, let $r$ be a round and $D\ge0$ an integer, and let
-    an honest transaction be given as input to every honest validator at every
+    an honest transaction be given as input to every honest miner at every
     round from $r$ on. Every client running \Cref{alg.client} that receives a
     $D$-stale chain at a round $r'\ge r+u(r,D)$ outputs a chain that contains
     the transaction at every round from $r'$ on.
@@ -86,24 +89,45 @@ $D$-stale chain at every round, it follows from \Cref{thm.liveness}.
 \end{corollary}
 
 The client prunes only a $\advr^2$ fraction of an honest chain. A chain adopted
-by an honest validator at round $r$ has height at least $(1-\epsilon)f(r-1)$
+by an honest miner at round $r$ has height at least $(1-\epsilon)f(r-1)$
 (\Cref{lem.length}), and the pruning depth falls as the height grows, so from
 such a chain the client prunes at most $\prn(r,(1-\epsilon)f(r-1))$ blocks. By
 \Cref{eq.depth}, this is about $\advr^2fr$ for large $r$ and small $f$ and
 $\epsilon$. For small $f$ and $\epsilon$, $\advrone/\maxr$ is about
 $\advr/(1+\advr)$ and $1-\epsilon-\advrone$ is about $1-\advr$, so $u(r,D)$ is
 about $\frac{\advr^2}{1-\advr^2}r+\frac{D+13\lambda}{1-\advr}$. A transaction
-given to the honest validators at round $r$ is confirmed at most about
+given to the honest miners at round $r$ is confirmed at most about
 $\frac{\advr^2}{1-\advr^2}r$ rounds later, and every round by which the chain
 the client receives is stale costs at most $\frac{1}{1-\advr}$ more. In bitcoin
 this delay is a constant. For the client it grows with the round, and
 \Cref{sec.tightness} shows that every safe rule that reads only the round and
-the height prunes about as much.
+the height prunes as much, up to terms that are small when $f$ and $\epsilon$
+are small.
+
+\paragraph{Concrete parameters.}
+
+For bitcoin with rounds of ten seconds, $f$ is about $1/60$. The leading term
+of the delay, $\frac{\advr^2}{1-\advr^2}r$, is one eighth of the age of the
+system for $\advr=\frac{1}{3}$, more than two years for bitcoin today, and
+about one percent of it for $\advr=\frac{1}{10}$, about two months. The other
+terms of \Cref{eq.u} depend on $\epsilon$ and $\lambda$, which describe the
+executions that our statements cover, and not the system: $\epsilon$ is the
+error of a Chernoff bound, $\lambda$ is the shortest window to which the bound
+is applied, and an execution is not typical with a probability that depends on
+the two as $e^{-\Omega(\epsilon^2\lambda f)}$ (\Cref{thm.typical}). A smaller
+$\epsilon$ lowers the coefficient of $r$. For $f=1/60$ and
+$\advr=\frac{1}{3}$ it is $0.21$ at $\epsilon=0.02$, and it tends to $0.135$
+as $\epsilon$ tends to $0$. A smaller $\epsilon$ also needs a larger
+$\lambda$, of order $1/(\epsilon^2f)$, in the additive term. Bounds of this
+kind are not tight for concrete parameters. Already in~\cite{gkl24} the common
+prefix parameter is $2\lambda f$ blocks, far above the six blocks used in
+practice, and tighter analyses exist~\cite{grr22,guoren22}. We therefore read
+\Cref{thm.safety,thm.liveness} as a possibility result.
 
 \Cref{thm.liveness} also shows that the confirmed prefix grows at a constant
 rate. The condition $r'\ge r+u(r,D)$ holds if and only if
 $r\le\big((1-\epsilon-\advrone)r'-D-13\lambda\big)/(1-\advrone/\maxr)$. So a
 client that receives a $D$-stale chain at round $r'$ outputs every honest
-transaction that the honest validators have been given at every round from such
+transaction that the honest miners have been given at every round from such
 a round $r$ on. This bound on $r$ grows linearly with $r'$, at a rate of about
 $1-\advr^2$ for small $f$ and $\epsilon$.

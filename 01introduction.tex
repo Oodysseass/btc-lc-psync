@@ -7,7 +7,7 @@ construction works across galaxies as well.} All 21 million
 bitcoin have been mined. A lone hodler on $\alpha$ Centauri finally decides to
 sell her bitcoin.
 
-While all validators are still based on earth, where network latency is known
+While all miners are still based on earth, where network latency is known
 and bounded, intergalactic communication is still tricky; our hodler does not
 trust the dissemination of information from so far away. It could take years for
 an actual honest message to reach her, or the message might be dropped
@@ -21,29 +21,33 @@ with earth.
 The necessity of synchrony is well understood, both for proof of work consensus
 and for dynamic availability in
 general~\cite{accountable-safety,ebbflow,cuamdr}, and the clients of a longest
-chain protocol have always inherited the assumption from the validators.
+chain protocol have always inherited the assumption from the miners.
 Previous work on longest chain clients has focused on optimizing the
 communication load of the messages downloaded by
 clients~\cite{nipopow,flyclient,blink}, and has left the assumption untouched;
 no result has shown that synchrony is in fact not necessary for the security of
-clients. Our construction is safe even in asynchrony, while preserving the
-benefits of dynamic availability. We highlight that our model differs from the
+clients. Our construction is safe even when the connection of the client is
+asynchronous. The model stays permissionless, in the sense that nobody knows
+the number of miners or how many of them the adversary actually controls. We highlight
+that our model differs from the
 usual assumption of sleepy clients, where the client knows when it was asleep,
 gets everything it missed when it wakes, and assumes synchrony while it is
 awake.
 
 We frame this in a hybrid network model. On the one hand we model the network of
-validators as synchronous, with a bounded network delay known to everybody. On
-the other hand we allow the clients' connections to be asynchronous. This
-network model is the most realistic today, and we explore it in this work for
-the first time. Validators are specific machines, optimized to stay well
-connected. Clients are everyday devices: wallets on airplanes, laptops behind a
-router under someone else's control, or any device that may have a poor
-connection or is under a denial-of-service attack. In this model the clients can
+miners as synchronous, with a bounded network delay known to everybody. On
+the other hand we allow the clients' connections to be asynchronous. Miners
+are specific machines, optimized to stay well connected. Clients are everyday
+devices whose connection can be poor: wallets on airplanes, laptops behind a
+router under someone else's control, or any device that is under a
+denial-of-service attack. A model with synchronous miners and asynchronous
+clients therefore fits clients well, and we believe that it deserves to be
+adopted more widely. To our knowledge, we are the first to study longest chain
+clients in it. In this model the clients can
 still confirm transactions, even if their communication with the rest of the
 network is unstable. We put forth a client construction that allows for this,
-and prove it safe and live. Our construction is backwards compatible with the
-existing bitcoin construction.
+and prove it safe and live. Our rule changes only the client, and the miners
+run the bitcoin backbone protocol unmodified.
 
 \input{figures/fig.tree}
 
@@ -51,7 +55,7 @@ existing bitcoin construction.
 When a client wakes up, it asks the network for a chain and waits until it
 receives one. It has access to a trusty clock and knows the round $r$ when it
 received the chain $\ch$. From the round alone, the client can estimate how
-long the chains of the honest validators are. From the received chain, it
+long the chains of the honest miners are. From the received chain, it
 prunes a suffix in order to compute a confirmed prefix of $\ch$. Chains close
 to that length share a long common prefix, and pruning $k$ blocks from their tip
 leaves a stable chain, as in bitcoin. The adversary, however, can hand the
@@ -77,18 +81,20 @@ clock.
     \item We give a confirmation rule that a client evaluates given only a chain
         and the current round of the execution (\Cref{sec.construction}).
     \item We prove that what it returns is a prefix of every chain an honest
-        validator adopts from that round onwards, and that any two clients
+        miner adopts from that round onwards, and that any two clients
         running it return prefixes of one another (\Cref{sec.safety}).
     \item We prove it live, and we show the confirmed prefix grows at a constant
         rate (\Cref{sec.liveness}).
-    \item We prove the pruning depth tight by exhibiting a private mining adversary
-        that attains it, and we show that no constant confirmation depth is
-        safe (\Cref{sec.tightness}).
+    \item We show that no constant confirmation depth is safe. We also exhibit
+        a private mining adversary against which every safe rule that reads
+        only the round and the height prunes as much as ours, up to terms
+        that are small when the parameters $f$ and $\epsilon$ of the backbone
+        model are small (\Cref{sec.tightness}).
 \end{enumerate}
 \Cref{sec.model} fixes the model, \Cref{sec.construction} gives the
 construction, \Cref{sec.analysis} proves it safe and live,
-\Cref{sec.tightness} proves it tight, and \Cref{sec.discussion} collects the
-remarks.
+\Cref{sec.tightness} gives the lower bound, and \Cref{sec.discussion}
+collects the remarks.
 
 
 \paragraph{Related work.}
@@ -96,8 +102,12 @@ remarks.
 No protocol stays live under dynamic participation and safe under network
 partitions, which is the availability-finality dilemma~\cite{ebbflow}, and the
 same tension holds between availability and accountable
-safety~\cite{accountability}. We keep synchrony for the validators, where these
-results need it, and drop it only for the clients. The client model itself is
+safety~\cite{accountability}. We keep synchrony for the miners, where these
+results need it, and drop it only for the clients. The network
+that~\cite{pss16} calls asynchronous is the bounded delay model, in which
+every message arrives within $\Delta$ rounds, and all of its parties, clients
+included, sit on that network. Our miners have such a bound, with $\Delta=1$
+for simplicity, and our clients have none. The client model itself is
 made explicit in~\cite{cuamdr}, which separates clients that sleep from clients
 that are always on, and clients that only listen from clients that also speak.
 Longest chain consensus reaches its optimal resilience there for sleepy clients

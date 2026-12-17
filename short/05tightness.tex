@@ -1,0 +1,71 @@
+\section{Tightness}
+\label{sec.tightness}
+
+No constant depth is safe, and every safe rule that reads only the round and
+the height prunes about as much as \Cref{alg.client}. Throughout this section
+$\advr=t/(n-t)>\epsilon$, that is, the public bound $\advr$ is tight.
+
+\paragraph{Private mining.}
+
+Both results use one attack, with integer parameters $r_0,s\ge\lambda$. In
+each of the first $r_0$ rounds the adversary extends a longest public chain and
+sends her blocks to all miners at once, so the honest chain grows at a rate of
+about $(1+\advr)f$. In the next $s$ rounds she extends in private a longest
+chain that an honest miner adopts at round $r_0+1$. At round $r=r_0+s$ she
+sends the client the resulting chain $\ch$, or $\ch$ cut at a height $\hgt$ of
+her choice. In a typical
+execution its private part has more than $(\advr-\epsilon)fs$ blocks.
+
+\begin{corollary}[No constant depth]\label{cor.constant}
+    Let $k\ge0$ and $r_0,s\ge\lambda$ be integers with
+    $(\advr-\epsilon)fs\ge k$. In a typical execution against this attack, a
+    client that prunes $k$ blocks from the chain $\ch$ it receives at round
+    $r=r_0+s$ computes a chain that is a prefix of no chain adopted by an
+    honest miner at round $r$.
+\end{corollary}
+
+\paragraph{Matching bounds.}
+
+A \emph{rule} is a function $R$ that maps a round $r$ and a height $\hgt$ to a
+number of blocks $R(r,\hgt)\in\mathbb{N}$. A client \emph{runs} $R$ if it
+computes $\prune{\ch}{R(r,\hgt)}$ from each chain $\ch$ of height $\hgt$ that
+it receives at round $r$. \Cref{alg.client} runs $\lceil\prn\rceil$. A rule
+returns the same depth for every chain of height $\hgt$ that a client receives
+at round $r$, so this depth must be safe for each of them. One of them is the
+chain of an adversary who chooses the smallest $r_0$ for which her chain
+reaches height $\hgt$ at round $r$. A safe rule
+prunes all her private blocks, and \Cref{eq.idealdepth} counts about
+$I=\advr\left((1+\advr)fr-\hgt\right)$ of them. The next theorem shows that
+every safe rule prunes at least $I$ blocks and \Cref{alg.client} at most $I$,
+each up to an error.
+
+\begin{theorem}[Tightness]\label{thm.tight}
+    Let $r$ be a round and $\hgt$ a height with
+    $\advr fr+\lambda f\le\hgt\le(1+\advr-2\epsilon)fr-2\lambda f$, and write
+    $I=\advr\left((1+\advr)fr-\hgt\right)$. Let $R$ be a rule such that, in
+    every typical execution, a client running $R$ computes at round $r$ a chain
+    that is a prefix of every chain adopted by an honest miner at round $r$.
+    Then $R(r,\hgt)>I-(3f+10\epsilon)fr-1$. Moreover,
+    $\prn(r,\hgt)\le I+(15f+10\epsilon)fr+4\lambda f+7$.
+\end{theorem}
+
+So the rule is tight in the following sense: at every round and height in
+this range, \Cref{alg.client} prunes fewer than
+$(18f+20\epsilon)fr+4\lambda f+8$ blocks more than any safe rule. This excess
+is a fraction of order $f+\epsilon$ of the height $fr$ of an honest chain. It
+is linear in $r$, as $I$ is, because a typical execution fixes a count of
+blocks over $r$ rounds only up to such a fraction. A chain
+adopted by an honest miner when the adversary does not mine has height about
+$fr$, for which $I=\advr^2fr$. So every safe rule prunes about a $\advr^2$
+fraction of an honest chain, as \Cref{alg.client} does, up to terms of order
+$f+\epsilon$ and $\lambda/r$ in the fraction. The bounds determine $\advr^2$
+only when it is large compared with $f+\epsilon$. The chain quality bound
+of~\cite{gkl24} is tight in the same sense.
+
+\paragraph{Scope.}
+
+The lower bound covers rules that are a function of the round and of the
+height of one received chain. It does not cover rules that also read
+timestamps, the target or the contents of blocks, which are outside the model
+of \Cref{sec.model}, nor clients that start from trusted state, such as a
+checkpoint (\Cref{sec.discussion}).

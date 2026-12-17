@@ -1,0 +1,62 @@
+\section{Security}
+\label{sec.analysis}
+
+The client is safe and live. Throughout, the execution is typical,
+\Cref{asm.majority} holds, and, in addition to $\lambda\ge2/f$,
+$\lambda\ge\frac{(2f+1)(1-\epsilon)}{2f(1-\epsilon-\advrone)}-2$. The proof of
+safety needs this second bound, which is about $1/(2f(1-\advr))$ when
+$1-\advr$ is large compared with $f$ and $\epsilon$. The proofs count the
+blocks of a received chain above its fork point with an honest chain, and
+match each of them with an adversarial block, or with a round in which two or
+more
+honest miners compute a block. For the rounds after the receipt, they use the
+floor $k_0$ and the common prefix argument of~\cite{gkl24}.
+
+\begin{theorem}[Safety]\label{thm.safety}
+    In a typical execution, let a client running \Cref{alg.client} receive a
+    valid chain $\ch$ of height $\hgt$ at round $r$, and compute from it the
+    chain $\prune{\ch}{\prn(r,\hgt)}$. Then, for every round $r'\ge r$ and
+    every chain $\ch'$ adopted by an honest miner at round $r'$,
+    $\prune{\ch}{\prn(r,\hgt)}\preceq\ch'$.
+\end{theorem}
+
+\begin{corollary}[Consistency]\label{cor.consistency}
+    In a typical execution, any two chains computed by clients running
+    \Cref{alg.client} are prefixes of one another. In particular, the output of a client never
+    shrinks, and the clients are safe (\Cref{def.ledger}).
+\end{corollary}
+
+The corollary holds although the clients never communicate and any of them may
+receive every chain from the adversary. Liveness, in contrast, needs an honest
+chain to arrive, even a stale one. For a round $r$ and an integer $D\ge0$, let
+$u(r,D)=\frac{(1-\advrone/\maxr)\,r+D+13\lambda}{1-\epsilon-\advrone}-r$.
+
+\begin{theorem}[Liveness]\label{thm.liveness}
+    In a typical execution, let $r$ be a round and $D\ge0$ an integer, and let
+    an honest transaction be given as input to every honest miner at every
+    round from $r$ on. Every client running \Cref{alg.client} that receives a
+    $D$-stale chain at a round $r'\ge r+u(r,D)$ outputs a chain that contains
+    the transaction at every round from $r'$ on.
+\end{theorem}
+
+If every client receives a $D$-stale chain at every round after round $D$, the
+clients are live in the sense of \Cref{def.ledger}, with $u(r,D)$ rounds.
+
+\paragraph{Delay.}
+
+For small $f$ and $\epsilon$, $u(r,D)$ is about
+$\frac{\advr^2}{1-\advr^2}r+\frac{D+13\lambda}{1-\advr}$, so the round up to
+which the client confirms advances by about $1-\advr^2$ rounds per round. For
+bitcoin with rounds
+of ten seconds, $f$ is about $1/60$. For $\advr=\frac{1}{3}$ the leading term
+is one eighth of the age of the system, more than two years for bitcoin today,
+and for $\advr=\frac{1}{10}$ it is about one percent, about two months. The
+other terms depend on $\epsilon$ and $\lambda$, which describe the executions
+that the theorems cover, and not the system. A smaller $\epsilon$ lowers the
+coefficient of $r$: for $f=1/60$ and $\advr=\frac{1}{3}$ it is $0.21$ at
+$\epsilon=0.02$ and tends to $0.135$ as $\epsilon$ tends to $0$. It also needs
+a larger $\lambda$, of order $1/(\epsilon^2f)$, in the additive term. Bounds
+of this kind are not tight for concrete parameters. Already in~\cite{gkl24}
+the common prefix parameter is $2\lambda f$ blocks, far above the six blocks
+used in practice, and tighter analyses exist~\cite{grr22,guoren22}. We
+therefore read the two theorems as a possibility result.

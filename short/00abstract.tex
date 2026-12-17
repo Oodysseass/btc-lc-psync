@@ -1,0 +1,15 @@
+Bitcoin clients have assumed that messages arrive on time and that one of
+their peers is honest. We show that a client needs neither. We keep the miners
+synchronous and give the client an asynchronous connection, which the adversary
+controls. The client holds only a clock. It confirms a block once the block is
+deep enough for the current round and the height of the received chain. We
+prove this rule safe and live in the bitcoin backbone model with a fixed
+target. The client
+discards about a $\advr^2$ fraction of an honest chain, where $\advr$ bounds
+the mining power of the adversary relative to the honest miners, so its
+confirmation delay grows linearly with the round. Every safe rule that reads only the round and the
+height discards as much, up to lower-order terms in the backbone parameters $f$
+and $\epsilon$, and no constant depth is safe.
+
+\keywords{Bitcoin \and Proof of work \and Longest chain \and Asynchrony \and
+Clients}

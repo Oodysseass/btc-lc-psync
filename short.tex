@@ -1,0 +1,42 @@
+%% Short version, for the proceedings of FC 2027. The full version is main.tex.
+\documentclass[runningheads]{llncs}
+
+\input{includes}
+\input{macros}
+%% Read by the figures, which print shorter captions in this version.
+\newcommand{\shortversion}{}
+
+\title{Short Paper: Intergalactic Consensus:\texorpdfstring{\\}{ }Asynchronous Bitcoin Clients}
+\titlerunning{Short Paper: Intergalactic Consensus}
+\author{Odysseas Sofikitis\inst{1,2} \and
+        Dionysis Zindros\inst{1}}
+\authorrunning{O. Sofikitis and D. Zindros}
+\institute{Common Prefix\\
+           \email{\char`\{odysseas,dionyziz\char`\}@commonprefix.com} \and
+           National Technical University of Athens}
+
+\hypersetup{
+  pdftitle={Short Paper: Intergalactic Consensus: Asynchronous Bitcoin Clients},
+  pdfauthor={Odysseas Sofikitis, Dionysis Zindros},
+  pdfkeywords={bitcoin, proof of work, longest chain, clients, asynchrony}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\input{short/00abstract}
+\end{abstract}
+
+\input{short/01introduction}
+\input{short/02model}
+\input{short/03construction}
+\input{short/04security}
+\input{short/05tightness}
+\input{short/06discussion}
+
+\bibliographystyle{splncs04}
+\bibliography{bibliography/ref}
+
+\end{document}

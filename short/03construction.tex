@@ -1,0 +1,100 @@
+\section{Construction}
+\label{sec.construction}
+
+Let the client receive a chain $\ch$ of height $\hgt$ at round $r$, and let
+$\ch'$ be any chain that an honest miner adopts at round $r$. The client
+bounds the number of blocks of $\ch$ that are not on $\ch'$, and prunes that
+many blocks from the end of $\ch$, so that what remains is a prefix of $\ch'$.
+A constant bound, as in bitcoin, is not safe for the client
+(\Cref{cor.constant}), so the bound has to grow with the round.
+
+\input{figures/fig.rates}
+
+\paragraph{Rates.}
+
+The construction rests on three growth rates, which \Cref{fig.rates} draws as
+lines. The chain of the honest miners grows by about $f$ blocks per round,
+because honest miners build on the longest chain they see. The adversary
+mines at most about $\advr f$ blocks per round. No chain grows faster than
+about $(1+\advr)f$ blocks per round, because every block is somebody's work.
+
+\paragraph{Simple rule.}
+
+The chain $\ch$ has two parts: a prefix that the honest miners also hold, and
+a tail that the adversary mined in private after she left the honest chain.
+The client cannot see where the tail begins, but it can bound its length. In
+the worst case the adversary has been mining in private for all $r$ rounds, so
+the tail has at most about $\advr fr$ blocks. Pruning that many blocks is safe,
+but it removes a $\advr$ fraction of a chain as tall as an honest chain.
+
+\paragraph{Pruning depth.}
+
+The height $\hgt$ of the received chain gives a better bound. If
+$\hgt>\advr fr$, the adversary cannot have mined the whole chain by herself.
+Up to a fork point, honest and adversarial blocks extend the chain together,
+at a rate of about $(1+\advr)f$, and above it only the adversary does, at a
+rate of about $\advr f$. A tall chain must therefore have forked late, which
+leaves the adversary few rounds to mine above the fork point.
+\Cref{fig.rates} draws the worst case.
+
+Let $\rst$ be the round in which the fork point was computed, and let $d$ be
+the number of blocks of $\ch$ above it, so that the fork point is at height
+$\hgt-d$. By round $\rst$ no chain is taller than about $(1+\advr)f\rst$, so
+$\hgt-d\lesssim(1+\advr)f\rst$. The $d$ blocks above the fork point were
+computed in the remaining $r-\rst$ rounds. Apart from a few honest blocks left
+on branches that the honest miners abandoned, the adversary mined them, so
+$d\lesssim\advr f(r-\rst)$. Eliminating $\rst$ from the two inequalities gives
+\begin{equation}\label{eq.idealdepth}
+    d \lesssim \advr\left((1+\advr)fr-\hgt\right) .
+\end{equation}
+The client prunes this many blocks. A chain as tall as an honest chain, of
+height about $fr$, can have a tail of about $\advr^2fr$ blocks. For
+$\advr=\frac{1}{2}$ that is a quarter of the chain, where the simple rule
+prunes half. A chain of height $\advr fr$ or less may be all tail, and the
+client prunes all of it.
+
+\paragraph{Client.}
+
+\Cref{alg.client} gives the client. From every valid chain that it receives,
+it prunes as many blocks as the pruning depth for the round of receipt and the
+height of the chain (\Cref{line.depth,line.prune}). If what remains has more
+than one block and is longer than the current output, it becomes the new
+output (\Cref{line.compare,line.keep}).
+
+\input{algorithms/alg.client}
+
+The pruning depth is \Cref{eq.idealdepth} with every approximate rate replaced
+by a bound that holds in every typical execution. Let
+\(
+    \maxr = 1+\advr+2\epsilon+\frac{\advr f}{1-f},
+\)
+\(
+    \advrone = \frac{\advr}{1-f}+\frac{\ftwo}{f}+2\epsilon
+\)
+and
+\(
+    k_0 = 2(\lambda+2)f .
+\)
+For a chain of height $\hgt$ received at round $r$, the pruning depth is
+\begin{equation}\label{eq.depth}
+    \prn(r,\hgt)
+    = \max\left\{k_0,\
+    \frac{\advrone\left[\maxr f(r+\lambda)-\hgt\right]+\maxr(2f+1)}{1-\ftwo/f}\right\}.
+\end{equation}
+The constants $\maxr$ and $\advrone$ take the place of $1+\advr$ and $\advr$,
+and exceed them only by terms of order $f$ and $\epsilon$. The term $\ftwo/f$
+of $\advrone$ accounts for the honest blocks that natural forks leave in a
+tail, and the term $\lambda$ is there because the bounds of a typical
+execution hold only over windows of at least $\lambda$ rounds. The floor $k_0$
+is of the order of the common prefix parameter of~\cite{gkl24}. It covers the
+forks that are too short for these bounds to apply.
+
+The rule and its analysis rest on the following bounds on the height of every
+chain and of every honest chain.
+
+\begin{lemma}[Growth bounds]\label{lem.length}
+    In a typical execution, for every round $r\ge0$, every chain
+    $\ch\in\bt_r$ satisfies $\len{\ch}-1<\maxr f\max(r,\lambda)$. If
+    $r>\lambda$, every chain $\ch$ adopted by an honest miner at round $r$
+    satisfies $\len{\ch}-1>(1-\epsilon)f(r-1)$.
+\end{lemma}

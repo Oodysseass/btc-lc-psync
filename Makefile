@@ -1,12 +1,23 @@
 OUTDIR = output
+LATEXMK = latexmk -synctex=1 -pdf -interaction=nonstopmode -halt-on-error -outdir=$(OUTDIR)
 
-.PHONY: main.pdf open minimal clean
+.PHONY: all main.pdf short.pdf open open-short minimal clean
 
+all: main.pdf short.pdf
+
+# Full version, with proofs.
 main.pdf:
-	latexmk -synctex=1 -pdf -interaction=nonstopmode -halt-on-error -outdir=$(OUTDIR) main.tex
+	$(LATEXMK) main.tex
+
+# Short version, for the proceedings.
+short.pdf:
+	$(LATEXMK) short.tex
 
 open: main.pdf
 	open -a Skim $(OUTDIR)/main.pdf
+
+open-short: short.pdf
+	open -a Skim $(OUTDIR)/short.pdf
 
 minimal:
 	mkdir -p $(OUTDIR)

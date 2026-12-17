@@ -3,7 +3,7 @@
 
 We now give the construction that allows the client to confirm transactions. Let
 the client receive a chain $\ch$ of height $\hgt$ at round $r$, and let $\ch'$
-be any chain that an honest validator adopts at round $r$. The goal is to output
+be any chain that an honest miner adopts at round $r$. The goal is to output
 a prefix of $\ch'$. We do this by bounding the number of blocks of $\ch$ that
 are not on $\ch'$, and pruning that many blocks from the end of $\ch$. What
 remains is then a prefix of $\ch'$. We compute this bound solely with the public
@@ -15,12 +15,12 @@ round.
 \input{figures/fig.rates}
 
 We follow the idea of \Cref{fig.rates}, which rests on the different chain
-growth rates. Every validator makes a fixed number of attempts per round, and
+growth rates. Every miner makes a fixed number of attempts per round, and
 each attempt finds a block with a fixed probability. In the terms of
-\Cref{sec.model}, the chain of the honest validators grows by about $f$ blocks
+\Cref{sec.model}, the chain of the honest miners grows by about $f$ blocks
 per round, the adversary mines at most about $\advr f$ blocks per round and no chain
 grows faster than about $(1+\advr)f$ blocks per round. The honest chain grows at
-least that fast because honest validators build on the longest chain they see,
+least that fast because honest miners build on the longest chain they see,
 and no chain grows faster because every block is somebody's work. The client
 knows these rates before it sees a single block, and \Cref{fig.rates} draws them
 as three lines. The band around each line is how far a typical execution can
@@ -29,7 +29,7 @@ stray from it, and \Cref{lem.length} makes this exact.
 \paragraph{Simple rule.}
 
 Now look at the chain $\ch$ the client received at round $r$. It has two parts.
-The first is a prefix that the honest validators also hold. The second is a
+The first is a prefix that the honest miners also hold. The second is a
 tail that they do not hold: the adversary mined it in private, after she left
 the honest chain. The client wants to keep the prefix and prune the tail. It
 cannot see where one ends and the other begins, but it can bound the length of
@@ -64,7 +64,7 @@ point is at height $\hgt-d$. By round $\rst$ no chain is taller than about
 $(1+\advr)f\rst$, so $\hgt-d\lesssim(1+\advr)f\rst$. The $d$ blocks above the
 fork point were mined after round $\rst$. From round $\rst$ to round $r$ the
 adversary is mining in private with rate $\advr f$. Strictly, a few of the $d$
-blocks may be honest ones, left on a branch that the honest validators
+blocks may be honest ones, left on a branch that the honest miners
 abandoned, after a natural fork. \Cref{lem.count} counts them, but they change
 the bound only by a small term, so for now we have $d\lesssim\advr f(r-\rst)$.
 Each inequality bounds a duration. By the first, the chain up to the fork point
@@ -125,7 +125,7 @@ and the height of every honest chain from below, at the rate $(1-\epsilon)f$.
     \begin{enumerate}
         \item Every chain $\ch\in\bt_r$ satisfies
             $\len{\ch}-1<\maxr f\max(r,\lambda)$.
-        \item If $r>\lambda$, every chain $\ch$ adopted by an honest validator
+        \item If $r>\lambda$, every chain $\ch$ adopted by an honest miner
             at round $r$ satisfies $\len{\ch}-1>(1-\epsilon)f(r-1)$.
     \end{enumerate}
 \end{lemma}

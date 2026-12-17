@@ -1,0 +1,96 @@
+\section{Model}
+\label{sec.model}
+
+We work in the static synchronous setting of the bitcoin
+backbone~\cite{gkl24} and keep its notation.
+
+\paragraph{Miners.}
+
+There are $n$ parties called miners, and the adversary corrupts up to $t$ of
+them. Time proceeds in rounds $1,2,\dots$. The network among the miners is synchronous: a message sent
+by an honest miner at round $r$ is received by every miner at the beginning of
+round $r+1$. The adversary is rushing, and she cannot drop a message between
+miners. The delay of one round is for simplicity (\Cref{sec.discussion}), but
+proof of work consensus cannot drop synchrony among the miners
+altogether~\cite{accountable-safety,ebbflow,cuamdr}.
+
+Every honest miner makes $q$ queries per round to a random oracle, and the
+adversary makes $tq$. A query whose output is below the
+target $T$ yields a block, \emph{computed} at the round of the query. Miners
+run the backbone protocol of~\cite{gkl24}. At every round a miner
+\emph{adopts} the longest valid chain among its local chain and the chains it
+received. If one of its queries succeeds, it appends the new block to the
+chain it adopted and sends the result to all miners. Honest miners put into
+their blocks the transactions they are given as
+input~\cite[Section~6]{gkl24}.
+
+\paragraph{Chains.}
+
+A chain $\ch$ is a sequence of blocks that begins with the genesis block
+$\gen=\ch[0]$, and $\ch[i]$ is its block at height $i$. It has $\len{\ch}$
+blocks, and its height is the height $\len{\ch}-1$ of its last block, its
+\emph{tip}. We write $\prune{\ch}{k}$ for
+$\ch$ without its last $\lceil k\rceil$ blocks, and $\ch_1\preceq\ch_2$ when
+$\ch_1$ is a prefix of $\ch_2$. A block is honest if an honest miner computed
+it and adversarial otherwise, and $\gen$ counts as an honest block computed at
+round $0$. The block tree $\bt_r$ is the set of blocks computed up to round
+$r$, sent or not, and a chain is in $\bt_r$ if all of its blocks are.
+
+\paragraph{Clients.}
+
+Clients do not participate in the protocol. Miners and clients correspond to
+the miners of bitcoin and to the clients of simplified payment
+verification~\cite[Section~8]{nakamoto08}. The connection of a client is
+asynchronous: the adversary may delay any message to it for any number of
+rounds, and may send it chains of her own. A client \emph{receives a chain at
+round $r$} when the adversary delivers that chain to it during round $r$. A
+client has a clock, so it knows the current round. Like every party
+of~\cite{gkl24}, it knows $\gen$ and $T$ and can check that a chain is valid.
+Its rule takes four parameters, defined below: $f$ and $\advr$, which are
+public, and $\epsilon$ and $\lambda$, which are chosen with the rule.
+
+A chain that a client receives at round $r$ is \emph{$D$-stale}, for an
+integer $D\ge0$, if an honest miner adopted it at round $r-D$. The ledger of a
+chain is the sequence of transactions in its blocks. We write
+$\ledger^P_r$ for the ledger of the chain that a client $P$ outputs at round
+$r$, which is empty while $P$ outputs $\bot$, and $\preceq$ also for prefixes
+of ledgers.
+
+\begin{definition}[Ledger safety and liveness]\label{def.ledger}
+    Clients are \emph{safe} if, for any two clients $P_1$ and $P_2$, not
+    necessarily distinct, and any two rounds $r_1$ and $r_2$,
+    $\ledger^{P_1}_{r_1}\preceq\ledger^{P_2}_{r_2}$ or
+    $\ledger^{P_2}_{r_2}\preceq\ledger^{P_1}_{r_1}$.
+    Clients are \emph{live} if, for every round $r$, there exists a number of
+    rounds $u$ such that the following holds for every honest
+    transaction~\cite[Definition~6.1]{gkl24} $\tx$. If $\tx$ is given as input
+    to every honest miner at every round from $r$ on, then
+    $\tx\in\ledger^P_{r'}$ for every client $P$ and every round $r'\ge r+u$.
+\end{definition}
+
+\paragraph{Parameters.}
+
+A round is \emph{successful} if some honest miner computes a block in it, and
+$f$ is the probability of this. Two or more honest miners compute a block in
+the same round with probability at most $\ftwo=f^2/(2(1-f)^2)$. Nobody knows
+$n$ or $t$. What is public is $f$ and the bound $\advr$ of the following
+assumption on the mining power of the adversary relative to that of the
+honest miners.
+
+\begin{assumption}[Honest majority]\label{asm.majority}
+    There exist $\epsilon\in(0,1]$ and $\advr\in[0,1)$ such that
+    $t\le\advr(n-t)$ and $3f+3\epsilon<1-\advr$.
+\end{assumption}
+
+\paragraph{Typical executions.}
+
+Let $\lambda\ge2/f$ be an integer number of rounds. All our statements are
+about $(\epsilon,\lambda)$-typical executions, which the full
+version~\cite{full} defines following~\cite{gkl24}. In such an execution no
+insertion, copy, prediction or guess occurs~\cite[Definition~4.3]{gkl24}, and
+the counts of blocks over at least $\lambda$ consecutive rounds satisfy
+concentration bounds with relative error $\epsilon$. So $\epsilon$ is the error of a Chernoff bound, and $\lambda$
+is the shortest window to which the bound is applied. An execution is not
+typical with a probability that depends on the two as
+$e^{-\Omega(\epsilon^2\lambda f)}$, and is negligible in the security
+parameter $\kappa$ for $\lambda=\Omega(\log^2\kappa)$.

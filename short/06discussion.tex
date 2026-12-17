@@ -1,0 +1,37 @@
+\section{Discussion}
+\label{sec.discussion}
+
+\paragraph{Variable difficulty.}
+With a variable target, an adversary who sets the timestamps of her own blocks
+can raise the target and reach a given height with less
+work~\cite{bitvm3}.
+A rule that compares accumulated work against the round would need a bound on the
+total mining power per round, which is not known in advance. A
+live protocol cannot produce certificates when the total mining power is
+unknown~\cite{lpr21}, so we posit that learning it requires some synchrony,
+and leave the rule open.
+
+\paragraph{Participation and checkpoints.}
+Safety at the round of receipt uses only upper bounds on the mining rates. We
+therefore expect the rule to tolerate a drop in honest mining power, as long as
+the honest chain grows faster than about $\advr f$ blocks per round. A
+checkpoint is a block with a round at which an honest miner adopted a chain
+with this block as its tip.
+We expect a client that trusts one to count from it instead of from the genesis
+block, so that its delay grows with the age of the checkpoint. We prove neither
+statement. The on-chain client of~\cite{bitvm3} advances a checkpoint every
+epoch, with bitcoin itself as its clock.
+
+\paragraph{Other longest chain protocols.}
+In the bounded delay model~\cite{gkl24,pss16} our construction works if the
+chain growth rates are adjusted to the delay. With a fixed stake distribution and fixed corrupted
+parties, proof of stake longest chain protocols~\cite{sleepy,genesis} have the
+same structure of rates, and we expect the rule to carry over. It does not
+carry over when the adversary can obtain old keys, since she then produces
+blocks for past slots at no cost, as in a long-range attack.
+
+\paragraph{Conclusion.}
+Under a fixed target, a client with a clock needs neither synchrony nor an
+honest peer to confirm bitcoin transactions. Its confirmation delay grows with
+the round, and every safe rule that reads only the round and the height incurs
+the same delay, up to lower-order terms in $f$ and $\epsilon$.

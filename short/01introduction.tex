@@ -1,0 +1,55 @@
+\section{Introduction}
+\label{sec.intro}
+
+The year is 2227. Humans have colonized $\alpha$
+Centauri,\footnote{Although $\alpha$ Centauri is in our own galaxy, our
+construction works across galaxies as well.} and a lone hodler there decides to
+sell her bitcoin. All miners are still on earth, where the network delay is
+known and bounded, but a message from earth may take years to reach her, or may
+never arrive. We show that she can still confirm transactions, without assuming
+any bound on the delay of her channel to earth.
+
+Longest chain clients have inherited the synchrony assumption of the miners,
+for whom it is necessary~\cite{accountable-safety,ebbflow,cuamdr}. Previous work on
+these clients reduced the data that they
+download~\cite{nipopow,flyclient,blink}, but it still assumes that messages
+arrive on time and that one peer of the client is honest. We remove both
+assumptions. We model the network of miners as synchronous and the connection
+of a client as asynchronous. Miners are machines built to stay well connected,
+whereas clients are everyday devices whose connection can be poor: wallets on
+airplanes, laptops behind a router that someone else controls, or devices under
+a denial-of-service attack. We believe that this model fits clients well and
+deserves wider adoption. To our knowledge, we are the first to study longest
+chain clients in it.
+
+\paragraph{Construction overview.}
+The client receives a chain $\ch$ of height $\hgt$ and reads the round $r$
+from its clock. From the round alone, it can estimate the height of the chains
+of the honest miners. Chains close to that height share a long common prefix,
+and pruning $k$ blocks from their tip leaves a stable chain, as in bitcoin. The
+adversary, however, can hand the client a shorter chain, which forked from the
+honest chain much earlier than $k$ blocks before its tip. Our client therefore
+prunes $\prn(r,\hgt)$ blocks instead of a constant, and this number grows as
+the chain falls behind the height expected for the round. The pruning depth
+grows linearly with the round, and so does the confirmation delay.
+
+\paragraph{Contributions.}
+We work in the static backbone model of~\cite{gkl24}, in which nobody knows the
+number of miners or how many of them the adversary actually controls. We give a
+confirmation rule that a client evaluates from a single chain and the current
+round, while the miners run the backbone protocol unmodified
+(\Cref{sec.construction}). We prove that the chain it returns is a prefix of
+every chain that an honest miner adopts from that round on, and that the
+confirmed prefix grows at a constant rate (\Cref{sec.analysis}). We show that
+no constant confirmation depth is safe and that every safe rule that reads only
+the round and the height prunes as much as ours, up to lower-order terms in the
+backbone parameters $f$ and $\epsilon$ (\Cref{sec.tightness}). The proofs are
+in the full version~\cite{full}.
+
+\paragraph{Related work.}
+No protocol that is live under dynamic participation is safe under network
+partitions~\cite{ebbflow} or accountably safe~\cite{accountability}, so we keep
+synchrony for the miners and drop it only for the clients. The network that~\cite{pss16} calls asynchronous is the bounded delay model,
+and all of its parties sit on that network. The sleepy clients
+of~\cite{cuamdr} know when they slept and assume synchrony while they are
+awake, whereas our client assumes no delay bound and keeps only its clock.

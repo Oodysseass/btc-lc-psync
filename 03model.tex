@@ -5,9 +5,9 @@ We work in the static synchronous setting of~\cite{gkl24} and we keep some of
 its notation. This section fixes the notation and states the assumptions. The
 parts of the model that only the proofs use are in \Cref{appendix.model}.
 
-\paragraph{Validators.}
+\paragraph{Miners.}
 
-There are $n$ parties called validators. Up to $t$ may be Byzantine and
+There are $n$ parties called miners. Up to $t$ may be Byzantine and
 arbitrarily deviate from the protocol.
 
 \paragraph{Rounds.}
@@ -18,10 +18,14 @@ when $r'<r$.
 
 \paragraph{Network.}
 
-We assume a synchronous network among the validators. A message sent by an
-honest validator at round $r$ is received by every other validator at the
-beginning of round $r+1$. So the network delay among the validators is one
-round, $\Delta=1$. The adversary can see the messages of honest parties
+We assume a synchronous network among the miners. A message sent by an
+honest miner at round $r$ is received by every other miner at the
+beginning of round $r+1$. So the network delay among the miners is one
+round, $\Delta=1$. We fix $\Delta=1$ for simplicity, and \Cref{sec.discussion}
+discusses a larger bounded delay. Synchrony among the miners cannot be dropped
+altogether, since proof of work consensus needs
+it~\cite{accountable-safety,ebbflow,cuamdr}. The adversary can see the messages
+of honest parties
 at any point of a round. At the end of each round she fixes the messages
 delivered in the next round and their order. She may reorder messages, spoof
 their source or add messages of her own, but she cannot drop a message.
@@ -29,13 +33,13 @@ their source or add messages of her own, but she cannot drop a message.
 \paragraph{Adversary.}
 
 We assume a \emph{Byzantine, rushing} adversary, who may corrupt up to $t$
-parties. A rushing adversary sees every message sent by an honest validator
+parties. A rushing adversary sees every message sent by an honest miner
 before it is delivered to any other party.
 
 \paragraph{$q$-bounded random oracle.}
 
 We assume access to a random oracle $H \colon \{0,1\}^* \to \{0,1\}^\kappa$,
-where $\kappa$ is the security parameter. Each validator is allowed $q$ queries
+where $\kappa$ is the security parameter. Each miner is allowed $q$ queries
 to the random oracle $H$ per round. The adversary is allowed $tq$ queries. We
 assume that she makes all of them in every round. This loses no generality: an
 adversary that makes fewer queries can make the rest and ignore their answers. A
@@ -45,21 +49,21 @@ yields a block. We say that this block was \emph{computed at round $r$}.
 
 \paragraph{Protocol.}
 
-Validators run the bitcoin backbone protocol of~\cite{gkl24}. Every validator
+Miners run the bitcoin backbone protocol of~\cite{gkl24}. Every miner
 keeps a local chain, initialized with the genesis block $\gen$. At round $r$ a
-validator runs $\fn{maxvalid}$ on its local chain and on the chains it received
+miner runs $\fn{maxvalid}$ on its local chain and on the chains it received
 at the beginning of round $r$. Function $\fn{maxvalid}$ returns the longest
 valid chain among its arguments and breaks ties towards the local chain. The
-validator then makes its $q$ queries. On success it appends the new block to the
+miner then makes its $q$ queries. On success it appends the new block to the
 chain returned by $\fn{maxvalid}$. The resulting chain becomes its local chain
-and is sent to all validators. Following~\cite{gkl24}, we say that a validator
+and is sent to all miners. Following~\cite{gkl24}, we say that a miner
 \emph{has a chain at round $r$} if this was the local chain it started the round
-with. The validator \emph{adopts a chain at round $r$} if this was the return
-value of $\fn{maxvalid}$ at round $r$. The chain a validator adopts at round
+with. The miner \emph{adopts a chain at round $r$} if this was the return
+value of $\fn{maxvalid}$ at round $r$. The chain a miner adopts at round
 $r$ is at least as long as the chain it has at round $r$. The chain it has at
 round $r+1$ is the chain it adopted at round $r$, extended by at most one block
-if the validator was successful at round $r$. Blocks carry transactions. As in
-the ledger protocol of~\cite[Section~6]{gkl24}, an honest validator puts into
+if the miner was successful at round $r$. Blocks carry transactions. As in
+the ledger protocol of~\cite[Section~6]{gkl24}, an honest miner puts into
 the blocks it computes the transactions it is given as input. We call a
 transaction \emph{honest} in the sense of~\cite[Definition~6.1]{gkl24}.
 
@@ -67,24 +71,27 @@ transaction \emph{honest} in the sense of~\cite[Definition~6.1]{gkl24}.
 
 Clients are parties that do not participate in the consensus protocol. A client
 is only interested in confirming a ledger that is derived from the chain the
-validators maintain. This ledger must be \emph{safe}. A client's connection to
-the rest of the network is asynchronous; the adversary can delay messages for
-any arbitrary amount of time. Thus, the client cannot assume that it is
-going to receive a message from an honest party within a certain number of
-rounds. We say that a client \emph{receives a chain at round $r$} when the
+miners maintain. Miners and clients correspond to the miners of bitcoin and to
+the clients of simplified payment verification~\cite[Section~8]{nakamoto08}.
+A client's connection to the rest of the network is asynchronous; the adversary
+can delay messages for any arbitrary amount of time. Thus, the client cannot
+assume that it is going to receive a message from an honest party within a
+certain number of rounds. We say that a client \emph{receives a chain at round $r$} when the
 adversary delivers that chain to it during round $r$.
 
 \begin{definition}[Stale chain]\label{def.stale}
     Let $D\ge0$ be an integer and let $r$ be a round. A chain that a client
-    receives at round $r$ is \emph{$D$-stale} if an honest validator adopted it
+    receives at round $r$ is \emph{$D$-stale} if an honest miner adopted it
     at round $r-D$.
 \end{definition}
 
-Clients have access to a wall clock. They know the current round $r$, the
-genesis block $\gen$, and the public parameters $f$, $\advr$, $\epsilon$ and
-$\lambda$ that we introduce below. Like every party of~\cite{gkl24}, a client
-knows the target $T$ and makes unlimited verification queries to $H$, so it can
-check that a chain is valid, as $\fn{maxvalid}$ does.
+Clients have access to a wall clock, so they know the current round $r$. Like
+every party of~\cite{gkl24}, a client knows the genesis block $\gen$ and the
+target $T$, and makes unlimited verification queries to $H$, so it can check
+that a chain is valid, as $\fn{maxvalid}$ does. The rule of the client takes
+four parameters, which we introduce below. Two of them, $f$ and $\advr$, are
+public. The other two, $\epsilon$ and $\lambda$, are chosen together with the
+rule.
 
 The ledger of a chain is the sequence of transactions in its blocks. For a
 client $P$ and a round $r$, we write $\ledger^P_r$ for the ledger of the chain
@@ -103,7 +110,7 @@ sense.
 \begin{definition}[Ledger liveness]\label{def.liveness}
     Clients are \emph{live} if, for every round $r$, there exists a number of
     rounds $u$ such that the following holds for every honest transaction
-    $\tx$. If $\tx$ is given as input to every honest validator at every round
+    $\tx$. If $\tx$ is given as input to every honest miner at every round
     from $r$ on, then, for every client $P$ and every round $r'\ge r+u$,
     $\tx\in\ledger^P_{r'}$.
 \end{definition}
@@ -123,8 +130,8 @@ x\rceil}$. We write $\len{\ch}$ to denote the length of $\ch$, which is the
 number of blocks of $\ch$ including the genesis block. The height of $\ch$ is
 the height of its tip, $\len{\ch}-1$. We write $\ch_1\preceq\ch_2$ when $\ch_1$
 is a prefix of $\ch_2$.  That is, $\ch_1 \preceq \ch_2 \iff
-\ch_2[{:}\len{\ch_1}] = \ch_1$. Every validator has a chain of length $1$ at
-round $1$. A block is honest if it was computed by an honest validator and
+\ch_2[{:}\len{\ch_1}] = \ch_1$. Every miner has a chain of length $1$ at
+round $1$. A block is honest if it was computed by an honest miner and
 adversarial otherwise. We regard the genesis block as an honest block computed
 at round $0$.
 
@@ -146,17 +153,17 @@ $\bt_r$ has a unique height and $\bt_r$ is a tree.
 
 \paragraph{Parameters.}
 
-A round is \emph{successful} if some honest validator computes a block in it.
+A round is \emph{successful} if some honest miner computes a block in it.
 We write $f$ for the probability that a round is successful. It is public: it
-is the rate at which the honest validators extend their chain. We write $f_2$
-for the probability that two or more honest validators compute a block in the
-same round. It depends on the number of honest validators, so the client uses
+is the rate at which the honest miners extend their chain. We write $f_2$
+for the probability that two or more honest miners compute a block in the
+same round. It depends on the number of honest miners, so the client uses
 instead the bound $\ftwo=f^2/(2(1-f)^2)$, which is at least $f_2$
 (\Cref{lem.fsq}) and small compared with $f$. Nobody knows $n$ or $t$. What is
-public is the bound $\advr$ of the next assumption on their ratio,
+public is the bound $\advr$ of the following assumption on their ratio,
 $t/(n-t)\le\advr$. It bounds the mining power of the adversary relative to that
-of the honest validators, and $1+\advr$ bounds the mining power of all
-validators relative to the honest ones.
+of the honest miners, and $1+\advr$ bounds the mining power of all
+miners relative to the honest ones.
 
 \begin{assumption}[Honest majority]\label{asm.majority}
     There exist $\epsilon\in(0,1]$ and $\advr\in[0,1)$ such that
@@ -167,11 +174,11 @@ validators relative to the honest ones.
 
 \paragraph{Typical executions.}
 
-Let $\lambda\ge2/f$ be an integer. All our statements are about
-$(\epsilon,\lambda)$-typical executions, as defined in~\cite{gkl24}
-(\Cref{def.typical}). Over any window of $\lambda$ or more rounds, every count
-of blocks in such an execution stays close to its expectation, within a margin
-set by $\epsilon$. Moreover, the hash function behaves like a random function:
-nobody predicts a block, produces two of the same, or inserts one into a chain
-it does not extend. An execution is typical except with a probability that is
+Let $\lambda\ge2/f$ be an integer. It is a number of rounds, the length of
+the shortest window of rounds over which the counts of blocks concentrate. All
+our statements are about $(\epsilon,\lambda)$-typical executions, as defined
+in~\cite{gkl24} (\Cref{def.typical}). Over any window of $\lambda$ or more
+consecutive rounds, every count of blocks in such an execution stays close to
+its expectation, within a margin set by $\epsilon$. Moreover, none of the bad events for the hash function occurs: no insertion,
+copy, prediction or guess, in the sense of~\cite[Definition~4.3]{gkl24}. An execution is typical except with a probability that is
 negligible in $\kappa$ for $\lambda=\Omega(\log^2\kappa)$ (\Cref{thm.typical}).
